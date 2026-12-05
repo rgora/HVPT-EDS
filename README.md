@@ -9,11 +9,10 @@ are described in the documentation.
 
 ## Documentation
 
-- [Theory](docs/Theory.md): definitions, component identities and many-body terms.
+- [Theory](docs/Theory.md): definitions, many-body terms, SCS-MP2 and RI-MP2.
 - [Tutorial](docs/Tutorial.md): prepare a water-dimer input, run EDS and export tables.
 - [User manual](docs/Manual.md): fragment input, keywords, interpretation and validation.
 - [Installation and patch access](docs/Installation.md): obtain GAMESS, apply the received patch and rebuild.
-- [SCS-MP2 and RI-MP2](docs/SCS-and-RI.md): optional spin scaling, fitting and limitations.
 - [References](docs/References.md): method papers, software citation and selected applications.
 
 The same documentation is available in the [project wiki](https://github.com/rgora/HVPT-EDS/wiki).

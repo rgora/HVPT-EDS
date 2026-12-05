@@ -85,7 +85,7 @@ used. RI requires `$AUXBAS`; full RI E2 decomposition uses a Coulomb metric with
 Full RI E2 decomposition and RI relaxed properties with PCM/SCRF/EFP response
 are unsupported. The energy-only path with `E2DEC=.F. MP2PRP=.F.` uses the native
 distributed RI-MP2 backend. RI-J/RI-JK are not introduced. See
-[SCS and RI](SCS-and-RI.md) for examples, storage limitations and validation.
+[SCS and RI](Theory.md#scs-and-ri) for examples, storage limitations and validation.
 
 ## Energies and component identities
 

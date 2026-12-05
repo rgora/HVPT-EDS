@@ -76,7 +76,7 @@ No new software DOI is implied.
   (RI-MP2)*, Int. J. Quantum Chem. **109**, 2121–2130 (2009).
   [DOI](https://doi.org/10.1002/qua.22068).
 
-The spin conventions and RI scope are described in [SCS and RI](SCS-and-RI.md).
+The spin conventions and RI scope are described in [SCS and RI](Theory.md#scs-and-ri).
 The implementation-specific derivation is supplied with the requested update.
 
 ## Selected applications
