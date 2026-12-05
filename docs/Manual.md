@@ -129,6 +129,13 @@ can amplify small energy differences. RI remains explicitly optional: an
 acceptable zero-field interaction-energy error does not establish an acceptable
 polarizability or hyperpolarizability error.
 
+An external workflow using [FF.py](https://github.com/rgora/FF.py) prepares
+individual-field jobs and aggregates their energies/dipoles for differentiation.
+It can help when individual fields need to be rerun for convergence. See the
+[tutorial](Tutorial.md#independent-finite-field-calculations-with-ffpy) and the
+[FF.py theory](https://github.com/rgora/FF.py/blob/master/Theory.md), including
+its current implementation limitations.
+
 ## Validation and troubleshooting
 
 Keep the original input, complete output, source/patch revision, executable

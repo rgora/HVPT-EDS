@@ -282,3 +282,26 @@ same orbital basis and frozen-core settings. Compare native RI-MP2 total energie
 using the same ghost-centred auxiliary basis and metric convention. A small
 closure residual tests the algebraic partition; it does not bound the fitting
 error or validate EL12 and DISP20 separately.
+
+## Finite-field interaction-induced properties
+
+At fixed geometry, differentiating the field-dependent interaction energy
+gives the corresponding interaction-induced static electric properties:
+
+$$
+\Delta P^{(n)}=-\left.\frac{\partial^n\Delta E(\mathbf F)}
+{\partial\mathbf F^n}\right|_{\mathbf F=0}.
+$$
+
+Here the first through fourth derivatives correspond to the dipole moment,
+polarizability and first and second hyperpolarizabilities, respectively.
+The same operation can be applied to each EDS component because differentiation
+and component summation are linear. Use consistent monomer geometry, ghost
+basis functions, fields and environment conventions throughout.
+
+GAMESS provides native finite-field calculations. For independently submitted
+field jobs, [FF.py](https://github.com/rgora/FF.py) generates inputs, aggregates
+energies/dipoles and estimates derivatives, allowing individual unconverged
+fields to be rerun before postprocessing. Its [theory page](https://github.com/rgora/FF.py/blob/master/Theory.md)
+describes the formulas, extrapolation and density stencils, together with the
+limitations of the current public script.

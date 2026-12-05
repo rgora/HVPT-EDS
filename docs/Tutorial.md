@@ -116,3 +116,27 @@ For larger aggregates, examine the body-resolved tables as well as the total.
 For solvent calculations, examine the `DG` tables and the complete environment
 specification. Add [SCS/RI options](Theory.md#scs-and-ri) only to an executable containing
 the corresponding update, and validate their effect for the chosen system.
+
+## Independent finite-field calculations with FF.py
+
+[FF.py](https://github.com/rgora/FF.py) generates separate input files for
+individual static fields, aggregates the calculated energies/dipoles and
+estimates derivatives. This is useful for interaction-induced properties when
+the tight convergence required at every field makes a combined finite-field
+run difficult to complete. A failed field can be rerun separately before the
+complete set is analysed. GAMESS also has a native finite-field driver.
+
+For EDS, differentiate each interaction-energy component using the same fields,
+fragment definitions, complex-centred basis and response/environment convention.
+Use sufficient energy print precision and check derivative convergence with the
+field step. Separate jobs improve recovery from individual failures but do not
+relax the required numerical accuracy. Keep the native multi-field output
+separate from the independent-field collection.
+
+Consult the [FF.py theory](https://github.com/rgora/FF.py/blob/master/Theory.md)
+and [tutorial](https://github.com/rgora/FF.py/wiki/Tutorial) for formulas and
+field generation. The public FF.py currently retains Python 2 syntax and has
+specific mixed-component and density-export limitations documented there.
+It has not been qualified against the current EDS output by this documentation
+update. Check parser completeness and component identities before using it for
+production derivatives.

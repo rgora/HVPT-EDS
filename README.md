@@ -42,6 +42,15 @@ illustrate the workflow; their old energies are not current-build references.
 The helper scripts are distributed under their existing [licence](LICENSE).
 Their licence does not grant rights to the separate GAMESS software.
 
+## Finite-field properties
+
+[FF.py](https://github.com/rgora/FF.py) prepares independent-field calculations
+and aggregates energies/dipoles for numerical derivatives, including
+interaction-induced properties. See the [finite-field workflow](docs/Tutorial.md#independent-finite-field-calculations-with-ffpy)
+and its [theory](https://github.com/rgora/FF.py/blob/master/Theory.md) for formulas
+and current implementation limitations. GAMESS also provides native finite-field
+calculations.
+
 ## Support
 
 Contact [Robert W. Góra](mailto:robert.gora@pwr.edu.pl) with the GAMESS release,
