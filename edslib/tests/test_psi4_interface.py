@@ -75,6 +75,7 @@ def test_run_with_camm_and_options_not_leaked():
     assert r.reference == "uhf"
     assert psi4.variable("EDS HF PENETRATION ENERGY") == pytest.approx(r.camm["hf"]["penetration"], abs=1e-12)
     assert psi4.variable("EDS HF ELST MTP ENERGY") == pytest.approx(r.camm["hf"]["E_cum"][-1], abs=1e-12)
+    assert (psi4.variable("EDS CAMM LMAX"), psi4.variable("EDS CAMM KMAX")) == (4.0, 4.0)
     # the UHF override of this calculation does not stay in the Psi4 options
     assert not psi4.core.has_global_option_changed("REFERENCE")
     assert edslib.EDSCalculation(mol).reference == "rhf"

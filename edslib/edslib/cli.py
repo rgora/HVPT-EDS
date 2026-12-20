@@ -28,6 +28,8 @@ def main(argv=None):
     p.add_argument("--level", default="mp2", choices=["hf", "mp2", "scs-mp2"])
     p.add_argument("--camm", action="store_true",
                    help="also CAMM multipole electrostatics and penetration energy (monomer basis)")
+    p.add_argument("--lmax", type=int, help="CAMM: complete multipole series up to R^-(lmax+1) (default 4, R^-5)")
+    p.add_argument("--kmax", type=int, help="CAMM: rank of the atomic moments; alone: all their interactions")
     p.add_argument("--json", help="write components to this JSON file")
     p.add_argument("--output", default="psi4.out", help="Psi4 output file")
     a = p.parse_args(argv)
@@ -38,7 +40,7 @@ def main(argv=None):
     if a.reference:
         options["reference"] = a.reference
     psi4.set_options(options)
-    r = run(read_geometry(a.geometry), level=a.level, camm=a.camm)
+    r = run(read_geometry(a.geometry), level=a.level, camm=a.camm, lmax=a.lmax, kmax=a.kmax)
     print(r.table())
     if a.json:
         r.to_json(a.json)

@@ -16,7 +16,9 @@ from math import comb, factorial
 import numpy as np
 import psi4
 
+## Default rank of the site moments (4 = hexadecapoles) and default total rank of E_el,MTP (terms up to R^-5).
 KMAX = 4
+LMAX = 4
 
 
 def multi_indices(order):
@@ -99,10 +101,14 @@ def inverse_r_derivatives(R, lmax):
     return {m: Rn(0, *m) for m in all_indices(lmax)}
 
 
-def multipole_energy(cA, MA, idxA, cB, MB, idxB, lmax=None):
-    """Interaction energy of two sets of site moments by total rank L (E_L ~ R^-(L+1)), L = 0..lmax."""
+def multipole_energy(cA, MA, idxA, cB, MB, idxB, lmax=None, kmax=None):
+    """Interaction energy of two sets of site moments by total rank L (E_L ~ R^-(L+1)), L = 0..lmax.
+
+    Only moments of rank <= kmax enter (default: all given); lmax defaults to the sum of the two ranks."""
     kA = max(sum(m) for m in idxA)
     kB = max(sum(m) for m in idxB)
+    if kmax is not None:
+        kA, kB = min(kA, kmax), min(kB, kmax)
     lmax = kA + kB if lmax is None else lmax
     disp = cB[None, :, :] - cA[:, None, :]
     T = inverse_r_derivatives(disp, lmax)
@@ -110,7 +116,7 @@ def multipole_energy(cA, MA, idxA, cB, MB, idxB, lmax=None):
     for a, n in enumerate(idxA):
         for b, m in enumerate(idxB):
             L = sum(n) + sum(m)
-            if L > lmax:
+            if L > lmax or sum(n) > kA or sum(m) > kB:
                 continue
             s = (n[0] + m[0], n[1] + m[1], n[2] + m[2])
             pref = (-1) ** sum(n) / (_fact(n) * _fact(m))
@@ -138,9 +144,11 @@ class DistributedMultipoles:
         shift = self.origins - np.asarray(origin)[None, :]
         return translate(self.M, self.idx, shift).sum(axis=0)
 
-    def energy(self, other, lmax=None):
-        """Electrostatic interaction with another set, by total rank L = 0..lmax (terms ~ R^-(L+1))."""
-        return multipole_energy(self.origins, self.M, self.idx, other.origins, other.M, other.idx, lmax=lmax)
+    def energy(self, other, lmax=None, kmax=None):
+        """Electrostatic interaction with another set, by total rank L = 0..lmax (terms ~ R^-(L+1)), from
+        moments of rank <= kmax."""
+        return multipole_energy(self.origins, self.M, self.idx, other.origins, other.M, other.idx,
+                                lmax=lmax, kmax=kmax)
 
 
 # ----------------------------------------------------------------------------------------------- sites
