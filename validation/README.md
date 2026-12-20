@@ -13,3 +13,10 @@ the SCF (absolute SCF energies differ by ~1e-3 Eh); with exact SCF the RI terms 
 
 `GC_adz_df_v05.log`: the same GC run after the move to psi4 DFHelper; all components equal the earlier ones
 to 1e-9 Eh. Wall time 723 s on 4 cores, 6 GB psi4 memory, maximum resident memory 9.7 GB.
+
+Geometries (Å; the comment line gives the atoms of monomer A): `geometries/CC.xyz`, `geometries/AT.xyz`,
+`geometries/GC.xyz`. To repeat a run:
+
+```bash
+edslib geometries/GC.xyz --basis aug-cc-pvdz --scf-type df --threads 4 --memory "6 GB" --json GC.json
+```
