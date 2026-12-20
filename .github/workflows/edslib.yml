@@ -1,0 +1,68 @@
+name: edslib
+
+on:
+  push:
+    branches: [main]
+    paths: ["edslib/**", ".github/workflows/edslib.yml"]
+  pull_request:
+    paths: ["edslib/**", ".github/workflows/edslib.yml"]
+  workflow_dispatch:
+    inputs:
+      slow:
+        description: "Also run the slow tests (exact four-index integrals)"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 3 * * 1"          # weekly, Monday 03:00 UTC, all tests
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.12"]
+    defaults:
+      run:
+        shell: bash -el {0}
+        working-directory: edslib
+    env:
+      OMP_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: edslib
+          create-args: >-
+            python=${{ matrix.python }}
+            psi4>=1.11
+            numpy
+            pytest
+            ruff
+          channels: conda-forge
+          cache-environment: true
+      - name: Install
+        run: pip install --no-deps .
+      - name: Lint
+        run: ruff check edslib tests examples
+      - name: Tests
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.slow }}" = "true" ]; then
+            pytest -v --durations=10 tests
+          else
+            pytest -v -m "not slow" --durations=10 tests
+          fi
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Doxygen
+        run: |
+          sudo apt-get update && sudo apt-get install -y doxygen
+          cd edslib/docs && doxygen Doxyfile
+      - uses: actions/upload-artifact@v4
+        with:
+          name: html-docs
+          path: edslib/docs/html

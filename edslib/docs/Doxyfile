@@ -1,0 +1,27 @@
+# Doxygen configuration for edslib (settings that differ from the defaults).
+# Build: cd docs && doxygen   (HTML in docs/html/index.html)
+PROJECT_NAME           = edslib
+PROJECT_NUMBER         = 1.0.0
+PROJECT_BRIEF          = "Hybrid variational-perturbational interaction energy decomposition on top of Psi4"
+OUTPUT_DIRECTORY       = .
+INPUT                  = mainpage.md theory.md usage.md validation.md ../edslib
+FILE_PATTERNS          = *.py *.md
+RECURSIVE              = NO
+USE_MDFILE_AS_MAINPAGE = mainpage.md
+OPTIMIZE_OUTPUT_JAVA   = YES
+# Python docstrings are read as Doxygen comments, so @param, @code and Markdown in them are interpreted.
+PYTHON_DOCSTRING       = NO
+EXTRACT_ALL            = NO
+EXTRACT_STATIC         = YES
+HIDE_UNDOC_RELATIONS   = NO
+SOURCE_BROWSER         = YES
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = YES
+USE_MATHJAX            = YES
+MATHJAX_VERSION        = MathJax_3
+MARKDOWN_SUPPORT       = YES
+AUTOLINK_SUPPORT       = YES
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO
+EXCLUDE_PATTERNS       = */__pycache__/*
+HIDE_UNDOC_MEMBERS     = YES
