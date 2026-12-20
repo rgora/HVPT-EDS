@@ -1,0 +1,33 @@
+{
+  "source": "independent CAMM implementation on PySCF 2.15.1 (conventional HF, DF-MP2 relaxed densities on a DF-SCF reference); monomers in their own basis",
+  "system": "water dimer (tests/data/water.xyz)",
+  "basis": "aug-cc-pvdz",
+  "units": "hartree",
+  "E_hf_monomers": [
+    -76.04111920700387,
+    -76.04126918297929
+  ],
+  "hf": {
+    "E_L": [
+      -0.0014766712648037355,
+      -0.0038464583375397224,
+      -0.004090093014344637,
+      -0.001092551460743218,
+      -0.0007994708298638763
+    ],
+    "exact": -0.014092144283804231,
+    "penetration": -0.0027868993765090416
+  },
+  "mp2": {
+    "E_L": [
+      -0.0008413849744977084,
+      -0.003027210800279492,
+      -0.004162151176862597,
+      -0.0015391157902944256,
+      -0.0010298753013970002
+    ],
+    "exact": -0.014033932672340654,
+    "penetration": -0.003434194629009431
+  },
+  "E(EL,10)_DCBS": -0.013853326758660245
+}

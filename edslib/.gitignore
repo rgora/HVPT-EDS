@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+build/
+dist/
+*.out
+timer.dat
+*.clean
+docs/html/
+psi.*.clean
+.ruff_cache/

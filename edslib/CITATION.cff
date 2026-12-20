@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use edslib, please cite the article below and the software version you used."
+title: "edslib: hybrid variational-perturbational interaction energy decomposition with spin-component scaling and RI on top of Psi4"
+type: software
+version: 1.0.0
+# date-released: YYYY-MM-DD   (set on release)
+license: LGPL-3.0-or-later
+repository-code: "https://github.com/rgora/edslib"
+authors:
+  - family-names: "Góra"
+    given-names: "Robert W."
+    orcid: "https://orcid.org/0000-0003-0253-4295"
+    affiliation: "Faculty of Chemistry, Wrocław University of Science and Technology"
+    email: "robert.gora@pwr.edu.pl"
+keywords:
+  - intermolecular interactions
+  - energy decomposition
+  - MP2
+  - spin-component scaling
+  - Psi4
+# preferred-citation: the accompanying article, to be added on acceptance (title, journal, DOI).
+# identifiers: Zenodo DOI, to be added after the first release.
