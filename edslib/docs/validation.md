@@ -1,5 +1,4 @@
-Validation {#validation}
-==========
+# Validation
 
 Reference values are stored in the tests (`tests/`); larger runs are in `validation/`.
 
