@@ -1,17 +1,16 @@
-Installation and usage {#usage}
-======================
+# Installation and usage
 
 Installation
 ------------
 
 Psi4 is installed from conda-forge; edslib itself is a pure Python package.
 
-~~~{.sh}
+```sh
 conda env create -f environment.yml        # or: conda create -n edslib -c conda-forge psi4 python=3.12 pytest
 conda activate edslib
 pip install .                              # or: pip install -e . for development
 pytest -m "not slow" tests                 # about 1 min on 4 cores
-~~~
+```
 
 Input geometry
 --------------
@@ -19,26 +18,26 @@ Input geometry
 An xyz file whose comment line gives the number of atoms of monomer A (`nA=`) and, optionally, the charges
 (`chA=`, `chB=`) and multiplicities (`mA=`, `mB=`):
 
-~~~
+```
 5
 oh-water nA=3 mB=2
 O   0.1316968225  -0.0350975100  -0.0001441987
 ...
-~~~
+```
 
 Command line
 ------------
 
-~~~{.sh}
+```sh
 edslib dimer.xyz --basis aug-cc-pvdz --scf-type df --threads 4 --memory "8 GB" --camm --json dimer.json
-~~~
+```
 
 `--level hf` stops after the HF terms and E(DS,20); `--reference rhf|uhf|auto`; `--scf-type pk|direct|df`.
 
 Python
 ------
 
-~~~{.py}
+```python
 import psi4, edslib
 
 psi4.set_memory("8 GB")
@@ -52,7 +51,7 @@ calc.multipole_electrostatics()  # CAMM E_el,MTP, exact electrostatics, penetrat
 result = calc.result()
 print(result.table())
 result.to_json("dimer.json")
-~~~
+```
 
 `edslib.run_eds(dimer, ...)` runs the same steps in one call. Intermediate objects (wavefunctions, DF
 factors, potentials) stay on the edslib.calc.EDSCalculation object.

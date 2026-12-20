@@ -1,5 +1,4 @@
-Theory and definitions {#theory}
-======================
+# Theory and definitions
 
 All EDS components are evaluated in the dimer-centred basis set (DCBS) and follow the definitions of the
 EDS implementation in GAMESS. Monomers are described by HF (RHF or UHF) determinants; for open-shell
@@ -9,11 +8,11 @@ MP2-level terms.
 HF level
 --------
 
-\f[
+```math
 \Delta E^{\mathrm{HF}} = E^{(10)}_{\mathrm{EL}} + E^{\mathrm{HL}}_{\mathrm{EX}} + \Delta E^{\mathrm{HF}}_{\mathrm{DEL}},
 \qquad
 \Delta E^{\mathrm{HL}} = E^{(10)}_{\mathrm{EL}} + E^{\mathrm{HL}}_{\mathrm{EX}}
-\f]
+```
 
 | Component | Meaning |
 |---|---|
@@ -29,11 +28,11 @@ Hamiltonians, and the two differ by about 1% for the water dimer.
 MP2 level
 ---------
 
-\f[
+```math
 \Delta E^{\mathrm{MP2}} = \Delta E^{\mathrm{HF}} + E^{(2)}_{\mathrm{MP}},
 \qquad
 E^{(2)}_{\mathrm{MP}} = E^{(12)}_{\mathrm{EL,R}} + E^{(20)}_{\mathrm{DS}} + \Delta E^{(2)}_{\mathrm{EX\text{-}DEL}}
-\f]
+```
 
 | Component | Meaning |
 |---|---|
@@ -42,12 +41,12 @@ E^{(2)}_{\mathrm{MP}} = E^{(12)}_{\mathrm{EL,R}} + E^{(20)}_{\mathrm{DS}} + \Del
 | `E(DS,20)` | second-order dispersion from the monomer HF orbitals |
 | `DE(EX-DEL,2)` | the remainder, `E(MP,2) − E(EL,R,12) − E(DS,20)` |
 
-\f[
+```math
 E^{(12)}_{\mathrm{EL,R}} = \mathrm{Tr}\,\delta D_A \left(V_B + J[D_B]\right) + \mathrm{Tr}\,\delta D_B \left(V_A + J[D_A]\right)
-\f]
+```
 
-with \f$\delta D_X\f$ the relaxed MP2 density correction of monomer X (from the Z-vector equations),
-\f$V_X\f$ the nuclear potential and \f$J[D_X]\f$ the Coulomb potential of the HF density of X.
+with $\delta D_X$ the relaxed MP2 density correction of monomer X (from the Z-vector equations),
+$V_X$ the nuclear potential and $J[D_X]$ the Coulomb potential of the HF density of X.
 
 Spin components and SCS
 -----------------------
@@ -56,10 +55,10 @@ Every MP2-level term is split into opposite-spin (`…OS`) and same-spin (`…SS
 are obtained separately for the two parts (the Z-vector equations are linear), so any spin scaling of the
 density is a linear combination of the two. The scaled value is
 
-\f[
+```math
 X_{\mathrm{SCS}} = c_{\mathrm{OS}}\,X_{\mathrm{OS}} + c_{\mathrm{SS}}\,X_{\mathrm{SS}},
 \qquad c_{\mathrm{OS}} = 6/5,\; c_{\mathrm{SS}} = 1/3 \text{ by default}
-\f]
+```
 
 (Grimme's SCS-MP2 factors; `scs_scales=` changes them). GAMESS EDS with `SCS=.T.` prints the SCS values.
 
@@ -77,12 +76,12 @@ Multipole electrostatics and penetration
 Cumulative atomic multipole moments (CAMM; Sokalski & Poirier, Chem. Phys. Lett. 98, 86 (1983); Sokalski &
 Sawaryn, J. Chem. Phys. 87, 526 (1987)) are Cartesian, non-traceless moments of the charge density (nuclei
 minus electrons) up to rank 4 on every atom, obtained from a Mulliken-type partition of the AO density.
-The multipole electrostatic energy is grouped by the total rank \f$L = l_A + l_B\f$ (terms
-\f$\sim R^{-(L+1)}\f$), and the table gives cumulative values up to \f$R^{-5}\f$.
+The multipole electrostatic energy is grouped by the total rank $L = l_A + l_B$ (terms
+$\sim R^{-(L+1)}$), and the table gives cumulative values up to $R^{-5}$.
 
-\f[
+```math
 E_{\mathrm{pen}} = E_{\mathrm{el}}^{\mathrm{exact}} - \sum_{L=0}^{4} E_{\mathrm{el,MTP}}^{(L)}
-\f]
+```
 
 Both terms use the same charge distributions, those of the monomers in their own basis (MCBS), for the HF,
 relaxed MP2 and relaxed SCS-MP2 densities. A Mulliken partition of a monomer density in the dimer basis would

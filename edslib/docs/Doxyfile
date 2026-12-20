@@ -25,3 +25,7 @@ QUIET                  = YES
 WARN_IF_UNDOCUMENTED   = NO
 EXCLUDE_PATTERNS       = */__pycache__/*
 HIDE_UNDOC_MEMBERS     = YES
+
+# The Markdown pages are written for GitHub; the filter turns their math into Doxygen math.
+FILTER_PATTERNS        = *.md="python3 gfm_filter.py"
+EXCLUDE                = gfm_filter.py

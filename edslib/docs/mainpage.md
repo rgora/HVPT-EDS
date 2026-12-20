@@ -1,14 +1,13 @@
-edslib {#mainpage}
-======
+# edslib
 
 edslib computes the hybrid variational–perturbational decomposition of the interaction energy (EDS) of a
 dimer at the HF and MP2 levels, with opposite-spin, same-spin and spin-component-scaled (SCS) parts of every
 correlation term, optional density fitting (RI), and the multipole (CAMM) electrostatics needed to obtain the
 penetration energy. It is a pure Python package on top of [Psi4](https://psicode.org) and NumPy.
 
-- @subpage theory "Theory and definitions"
-- @subpage usage "Installation and usage"
-- @subpage validation "Validation"
+- [Theory and definitions](theory.md)
+- [Installation and usage](usage.md)
+- [Validation](validation.md)
 
 Code map
 --------
