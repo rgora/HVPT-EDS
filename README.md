@@ -9,12 +9,31 @@ contribution, with optional spin-component scaling (SCS) and RI.
 
 The repository serves two separate implementations:
 
-| | EDS in GAMESS US | edslib |
+| | edslib | EDS in GAMESS US |
 |---|---|---|
-| What | integration of EDS into GAMESS (Fortran) | independent pure-Python implementation on Psi4 |
-| Source | patch from the author on request, for holders of a GAMESS licence; not in this repository | public, in [`edslib/`](edslib/README.md) |
-| Scope | HF and MP2 partition, many-body terms, environment models, SCS and RI | HF and MP2 dimer partition (RHF, UHF), SCS, RI, CAMM electrostatics and penetration |
-| Licence | GAMESS licence; helper scripts here: LGPL-3.0-or-later ([COPYING.LESSER](COPYING.LESSER)) | LGPL-3.0-or-later (`edslib/COPYING.LESSER`) |
+| What | independent pure-Python implementation on Psi4 | integration of EDS into GAMESS (Fortran) |
+| Source | public, in [`edslib/`](edslib/README.md) | patch from the author on request, for holders of a GAMESS licence; not in this repository |
+| Scope | HF and MP2 dimer partition (RHF, UHF), SCS, RI, CAMM electrostatics and penetration | HF and MP2 partition, many-body terms, environment models, SCS and RI |
+| Licence | LGPL-3.0-or-later (`edslib/COPYING.LESSER`) | GAMESS licence; helper scripts here: LGPL-3.0-or-later ([COPYING.LESSER](COPYING.LESSER)) |
+
+# edslib: EDS on Psi4
+
+[`edslib/`](edslib/README.md) contains an independent pure-Python implementation of EDS on top of
+[Psi4](https://psicode.org). It gives the HF-level components and, at the MP2 level, E(EL,R,12), E(DS,20)
+and DE(EX-DEL,2) with opposite-spin, same-spin and SCS parts, for RHF and UHF references, with density
+fitting (RI), and CAMM multipole electrostatics with the penetration energy. It does not need GAMESS; its
+tests compare it with GAMESS EDS, GAMESS RI-EDS and Psi4 SAPT0. Documentation: [`edslib/README.md`](edslib/README.md),
+the pages in [`edslib/docs/`](edslib/docs/mainpage.md) and the HTML documentation at <https://rgora.github.io/HVPT-EDS/>.
+
+```bash
+conda create -n edslib -c conda-forge "psi4>=1.11" python=3.12
+conda activate edslib
+pip install "git+https://github.com/rgora/HVPT-EDS.git#subdirectory=edslib"
+edslib dimer.xyz --basis aug-cc-pvdz --scf-type df --camm
+```
+
+The whole repository, edslib and the helper scripts, is distributed under the GNU LGPL version 3 or later
+([COPYING.LESSER](COPYING.LESSER), [COPYING](COPYING)); the helper scripts were GPL-2.0-or-later before v1.0.1.
 
 # EDS in GAMESS US
 
@@ -61,25 +80,6 @@ interaction-induced properties. See the [finite-field workflow](docs/Tutorial.md
 and its [theory](https://github.com/rgora/FF.py/blob/master/Theory.md) for formulas
 and current implementation limitations. GAMESS also provides native finite-field
 calculations.
-
-# edslib: EDS on Psi4
-
-[`edslib/`](edslib/README.md) contains an independent pure-Python implementation of EDS on top of
-[Psi4](https://psicode.org). It gives the HF-level components and, at the MP2 level, E(EL,R,12), E(DS,20)
-and DE(EX-DEL,2) with opposite-spin, same-spin and SCS parts, for RHF and UHF references, with density
-fitting (RI), and CAMM multipole electrostatics with the penetration energy. It does not need GAMESS; its
-tests compare it with GAMESS EDS, GAMESS RI-EDS and Psi4 SAPT0. Documentation: [`edslib/README.md`](edslib/README.md)
-and `edslib/docs` (Doxygen).
-
-```bash
-conda create -n edslib -c conda-forge "psi4>=1.11" python=3.12
-conda activate edslib
-pip install "git+https://github.com/rgora/HVPT-EDS.git#subdirectory=edslib"
-edslib dimer.xyz --basis aug-cc-pvdz --scf-type df --camm
-```
-
-The whole repository, edslib and the helper scripts, is distributed under the GNU LGPL version 3 or later
-([COPYING.LESSER](COPYING.LESSER), [COPYING](COPYING)); the helper scripts were GPL-2.0-or-later before v1.0.1.
 
 # Support
 
