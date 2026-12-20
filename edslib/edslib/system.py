@@ -1,7 +1,12 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 # Copyright (C) 2026 Robert W. Gora
-"""Building the dimer and the monomers in the dimer-centred basis set (DCBS)."""
+"""The dimer: two fragments of a Psi4 molecule, and the monomers in the dimer-centred basis set (DCBS).
+
+A dimer is given as in Psi4 SAPT: one molecule whose two fragments (monomers) are separated by ``--``, each
+with its own charge and multiplicity line.
+"""
 from dataclasses import dataclass, field
+import os
 
 import psi4
 
@@ -20,13 +25,36 @@ class Dimer:
     name: str = "dimer"
     extra: dict = field(default_factory=dict)
 
+    @classmethod
+    def from_psi4(cls, molecule):
+        """Dimer from a Psi4 molecule with exactly two fragments (``--`` between the monomers)."""
+        if isinstance(molecule, str):
+            molecule = psi4.core.Molecule.from_string(molecule)
+        molecule.update_geometry()
+        nfrag = molecule.nfragments()
+        if nfrag != 2:
+            raise ValueError(f"EDS needs a molecule with two fragments separated by '--'; found {nfrag}")
+        b2a = psi4.constants.bohr2angstroms
+        geom = molecule.full_geometry().np * b2a
+        charges = molecule.get_fragment_charges()
+        mults = molecule.get_fragment_multiplicities()
+        frags = []
+        for i, (start, end) in enumerate(molecule.get_fragments()):
+            atoms = []
+            for k in range(start, end):
+                if molecule.fZ(k) == 0:
+                    raise ValueError("ghost atoms are not allowed in the EDS dimer; edslib adds them itself")
+                atoms.append((molecule.fsymbol(k).capitalize(), *map(float, geom[k])))
+            frags.append(Fragment(atoms, int(charges[i]), int(mults[i])))
+        return cls(frags[0], frags[1], name=molecule.name())
+
     def psi4_string(self):
         lines = []
         for frag in (self.A, self.B):
             if lines:
                 lines.append("--")
             lines.append(f"{frag.charge} {frag.multiplicity}")
-            lines += [f"{s} {x:.10f} {y:.10f} {z:.10f}" for s, x, y, z in frag.atoms]
+            lines += [f"{s} {x:.12f} {y:.12f} {z:.12f}" for s, x, y, z in frag.atoms]
         lines += ["units angstrom", "symmetry c1", "no_reorient", "no_com"]
         return "\n".join(lines)
 
@@ -39,19 +67,13 @@ class Dimer:
         return dimer, monoA, monoB
 
 
-def read_xyz(path, charges=(0, 0), multiplicities=(1, 1)):
-    """Read an xyz file whose comment line contains ``nA=<number of atoms of A>``.
+def read_geometry(path, activate=True):
+    """Read a Psi4 molecule block (monomers separated by ``--``) from a file; returns the psi4 Molecule.
 
-    Optional ``chA= chB= mA= mB=`` on the comment line override charges and multiplicities.
-    """
-    lines = open(path).read().splitlines()
-    natom = int(lines[0].split()[0])
-    keys = dict(tok.split("=", 1) for tok in lines[1].split() if "=" in tok)
-    nA = int(keys["nA"])
-    atoms = []
-    for line in lines[2:2 + natom]:
-        s, x, y, z = line.split()[:4]
-        atoms.append((s, float(x), float(y), float(z)))
-    chA, chB = int(keys.get("chA", charges[0])), int(keys.get("chB", charges[1]))
-    mA, mB = int(keys.get("mA", multiplicities[0])), int(keys.get("mB", multiplicities[1]))
-    return Dimer(Fragment(atoms[:nA], chA, mA), Fragment(atoms[nA:], chB, mB), name=keys.get("name", "dimer"))
+    With activate=True (default) the molecule becomes the active one, as after psi4.geometry()."""
+    text = open(path).read()
+    name = os.path.splitext(os.path.basename(path))[0]
+    if activate:
+        return psi4.geometry(text, name=name)
+    mol = psi4.core.Molecule.from_string(text, name=name)
+    return mol

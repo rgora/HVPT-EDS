@@ -24,7 +24,7 @@ def test_translate_roundtrip():
 def water_monomer():
     psi4.core.clean()
     psi4.set_options({"basis": "aug-cc-pvdz", "scf_type": "pk", "e_convergence": 1e-10, "d_convergence": 1e-10})
-    dimer, _, _ = edslib.read_xyz(str(DATA / "water.xyz")).molecules()
+    dimer, _, _ = edslib.Dimer.from_psi4(edslib.read_geometry(str(DATA / "water.psi4mol"))).molecules()
     mol = dimer.extract_subsets(1)
     _, wfn = psi4.energy("scf", molecule=mol, return_wfn=True)
     return mol, wfn

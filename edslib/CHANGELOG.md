@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.0 (unreleased)
+
+Input and output in the style of Psi4 SAPT. The 1.0 input routes are removed (1.0.0 was the first public
+release); results are unchanged.
+
+* The dimer is a Psi4 molecule with the monomers separated by `--`, each with its charge and multiplicity;
+  the reference follows from the multiplicities. `edslib.read_geometry` reads such a block from a file.
+* `import edslib` adds `psi4.energy("eds-hf")`, `"eds-mp2"` and `"eds-scs-mp2"`; every component is stored in
+  a Psi4 variable (`EDS ELST10 ENERGY`, `EDS DISP20 OS ENERGY`, `EDS SCS-MP2 TOTAL ENERGY`, ...).
+* Settings are Psi4 options: `BASIS`, `SCF_TYPE`, `MP2_TYPE` (DF = RI, CONV = exact integrals),
+  `DF_BASIS_MP2`, `MP2_OS_SCALE`, `MP2_SS_SCALE`, `REFERENCE`, `FREEZE_CORE`; keyword arguments of
+  `EDSCalculation` override them for one calculation, and edslib restores the options after its SCF runs.
+* `edslib.run(molecule, level=..., camm=..., ri=...)` replaces `run_eds`; the command line takes a Psi4
+  molecule file and `--mp2-type`.
+* Removed: xyz files with `nA=`/`chA=`/`mA=` on the comment line, `read_xyz`, `run_eds`, the `ints`/`disp_ints`
+  and `auto` choice of integrals (use `MP2_TYPE`).
+* Documentation pages written for GitHub; HTML documentation on GitHub Pages.
+
 ## 1.0.0 (2026-12-20)
 
 First public release.

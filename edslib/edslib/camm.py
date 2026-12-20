@@ -39,6 +39,7 @@ class Monomer:
         if molecule.multiplicity() != 1:
             raise NotImplementedError("CAMM electrostatics is implemented for closed-shell (RHF) monomers only")
         psi4.set_options({"reference": reference})
+        psi4.core.set_local_option("SCF", "REFERENCE", reference.upper())
         _, self.wfn = psi4.energy("scf", molecule=molecule, return_wfn=True)
         if not (self.wfn.same_a_b_orbs() and self.wfn.nalpha() == self.wfn.nbeta()):
             raise NotImplementedError("CAMM electrostatics is implemented for closed-shell (RHF) monomers only")
