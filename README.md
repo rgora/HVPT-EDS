@@ -1,11 +1,20 @@
 # HVPT-EDS
 
-Hybrid variational–perturbational interaction-energy decomposition (EDS) for
-GAMESS US, with public helper scripts, documentation and illustrative examples.
-The method partitions HF interaction energies into electrostatics, Heitler–London
-exchange and delocalisation, and resolves RHF/MP2 correlation into EL12, direct
-dispersion and a residual contribution. Many-body and environment calculations
-are described in the documentation.
+Hybrid variational–perturbational interaction-energy decomposition (EDS). The method partitions HF
+interaction energies into electrostatics, Heitler–London exchange and delocalisation, and resolves MP2
+correlation into the correlation correction to electrostatics (EL12), direct dispersion and a residual
+contribution, with optional spin-component scaling (SCS) and RI.
+
+The repository serves two separate implementations:
+
+| | EDS in GAMESS US | edslib |
+|---|---|---|
+| What | integration of EDS into GAMESS (Fortran) | independent pure-Python implementation on Psi4 |
+| Source | patch from the author on request, for holders of a GAMESS licence; not in this repository | public, in [`edslib/`](edslib/README.md) |
+| Scope | HF and MP2 partition, many-body terms, environment models, SCS and RI | HF and MP2 dimer partition (RHF, UHF), SCS, RI, CAMM electrostatics and penetration |
+| Licence | GAMESS licence; helper scripts here: [GPL-2.0-or-later](LICENSE) | LGPL-3.0-or-later (`edslib/COPYING.LESSER`) |
+
+# EDS in GAMESS US
 
 ## Documentation
 
@@ -51,7 +60,27 @@ and its [theory](https://github.com/rgora/FF.py/blob/master/Theory.md) for formu
 and current implementation limitations. GAMESS also provides native finite-field
 calculations.
 
-## Support
+# edslib: EDS on Psi4
+
+[`edslib/`](edslib/README.md) contains an independent pure-Python implementation of EDS on top of
+[Psi4](https://psicode.org). It gives the HF-level components and, at the MP2 level, E(EL,R,12), E(DS,20)
+and DE(EX-DEL,2) with opposite-spin, same-spin and SCS parts, for RHF and UHF references, with density
+fitting (RI), and CAMM multipole electrostatics with the penetration energy. It does not need GAMESS; its
+tests compare it with GAMESS EDS, GAMESS RI-EDS and Psi4 SAPT0. Documentation: [`edslib/README.md`](edslib/README.md)
+and `edslib/docs` (Doxygen).
+
+```bash
+conda create -n edslib -c conda-forge "psi4>=1.11" python=3.12
+conda activate edslib
+pip install "git+https://github.com/rgora/HVPT-EDS.git#subdirectory=edslib"
+edslib dimer.xyz --basis aug-cc-pvdz --scf-type df --camm
+```
+
+edslib is distributed under the GNU LGPL version 3 or later (`edslib/COPYING.LESSER`); the helper scripts
+in the repository root keep their [licence](LICENSE).
+
+# Support
 
 Contact [Robert W. Góra](mailto:robert.gora@pwr.edu.pl) with the GAMESS release,
-EDS patch revision and a minimal input when reporting an issue.
+EDS patch revision and a minimal input when reporting an issue with EDS in GAMESS.
+Report edslib issues on GitHub with the edslib and Psi4 versions and a minimal xyz file.

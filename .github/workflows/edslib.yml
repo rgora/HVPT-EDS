@@ -1,9 +1,11 @@
-name: tests
+name: edslib
 
 on:
   push:
     branches: [main]
+    paths: ["edslib/**", ".github/workflows/edslib.yml"]
   pull_request:
+    paths: ["edslib/**", ".github/workflows/edslib.yml"]
   workflow_dispatch:
     inputs:
       slow:
@@ -24,6 +26,7 @@ jobs:
     defaults:
       run:
         shell: bash -el {0}
+        working-directory: edslib
     env:
       OMP_NUM_THREADS: 2
     steps:
@@ -58,8 +61,8 @@ jobs:
       - name: Doxygen
         run: |
           sudo apt-get update && sudo apt-get install -y doxygen
-          cd docs && doxygen Doxyfile
+          cd edslib/docs && doxygen Doxyfile
       - uses: actions/upload-artifact@v4
         with:
           name: html-docs
-          path: docs/html
+          path: edslib/docs/html

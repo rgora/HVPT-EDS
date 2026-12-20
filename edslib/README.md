@@ -29,7 +29,8 @@ energy are available for closed-shell monomers (monomer basis, from HF, relaxed 
 ```bash
 conda env create -f environment.yml      # Psi4 >= 1.11 from conda-forge
 conda activate edslib
-pip install .
+pip install .                            # in edslib/, or without a clone:
+# pip install "git+https://github.com/rgora/HVPT-EDS.git#subdirectory=edslib"
 pytest -m "not slow" tests               # about 1 min
 ```
 
@@ -68,7 +69,7 @@ Dimers only; all electrons correlated in the MP2-level terms; CAMM for closed-sh
 
 ## Citing
 
-See `CITATION.cff`. Please also cite Psi4.
+See `CITATION.cff` in the repository root. Please also cite Psi4.
 
 ## Licence
 
