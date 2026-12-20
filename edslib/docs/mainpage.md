@@ -22,7 +22,8 @@ Code map
 | edslib.sites | edslib.sites.Sites, edslib.sites.DistributedMultipoles: CAMM and their interaction |
 | edslib.camm | edslib.camm.MultipoleElectrostatics: E_el,MTP, exact electrostatics and penetration |
 | edslib.result | edslib.result.EDSResult: tables and JSON |
-| edslib.system | edslib.system.Dimer, edslib.system.read_xyz |
+| edslib.system | edslib.system.Dimer, edslib.system.read_geometry: the dimer from a Psi4 molecule (`--` between monomers) |
+| edslib.psi4_interface | `psi4.energy('eds-hf' / 'eds-mp2' / 'eds-scs-mp2')`, Psi4 variables, edslib.psi4_interface.run |
 | edslib.cli | the `edslib` command |
 
 Licence: GNU LGPL version 3 or later (files `COPYING` and `COPYING.LESSER`).

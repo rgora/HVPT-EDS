@@ -36,21 +36,38 @@ pytest -m "not slow" tests               # about 1 min
 
 ## Usage
 
-The comment line of the xyz file gives the number of atoms of monomer A, and optionally charges and
-multiplicities: `nA=3 mB=2`.
-
-```bash
-edslib dimer.xyz --basis aug-cc-pvdz --scf-type df --threads 4 --memory "8 GB" --camm --json dimer.json
-```
+The dimer is a Psi4 molecule with the monomers separated by `--`, each with its charge and multiplicity, as
+for SAPT in Psi4; the settings are Psi4 options, and the components go to Psi4 variables.
 
 ```python
 import psi4, edslib
 
 psi4.set_memory("8 GB")
-calc = edslib.EDSCalculation(edslib.read_xyz("dimer.xyz"), basis="aug-cc-pvdz", scf_type="df", ints="df")
-result = calc.run(level="mp2", camm=True)     # or step by step: calc.scf(); calc.hf(); calc.dispersion(); ...
-print(result.table())
+dimer = psi4.geometry("""
+0 1
+O   0.1316968225  -0.0350975100  -0.0001441987
+H   1.0872348658   0.1020705618  -0.0000402920
+H  -0.2399098472   0.8479059355   0.0000086295
+--
+0 1
+O   3.0160306958   0.1235572426   0.0001033225
+H   3.3642874604  -0.3485690120   0.7598724371
+H   3.3643840407  -0.3482833035  -0.7597998988
+units angstrom
+""")
+psi4.set_options({"basis": "aug-cc-pvdz", "scf_type": "df", "mp2_type": "df"})
+e = psi4.energy("eds-scs-mp2", camm=True)           # also eds-hf, eds-mp2
+print(psi4.variable("EDS DISP20 SCS ENERGY"), psi4.variable("EDS SCS-MP2 PENETRATION ENERGY"))
 ```
+
+From the command line, with the same block in a file:
+
+```bash
+edslib dimer.psi4mol --basis aug-cc-pvdz --scf-type df --threads 4 --memory "8 GB" --camm --json dimer.json
+```
+
+`edslib.run(dimer)` returns the components as an EDSResult, and `edslib.EDSCalculation(dimer)` runs the steps
+one by one (see `docs/usage.md`).
 
 More in `examples/` and in the documentation: the pages in [`docs/`](docs/mainpage.md) (theory, usage, validation)
 read directly on GitHub, and the full HTML documentation with the API is at <https://rgora.github.io/HVPT-EDS/>

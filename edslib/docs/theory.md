@@ -60,14 +60,14 @@ X_{\mathrm{SCS}} = c_{\mathrm{OS}}\,X_{\mathrm{OS}} + c_{\mathrm{SS}}\,X_{\mathr
 \qquad c_{\mathrm{OS}} = 6/5,\; c_{\mathrm{SS}} = 1/3 \text{ by default}
 ```
 
-(Grimme's SCS-MP2 factors; `scs_scales=` changes them). GAMESS EDS with `SCS=.T.` prints the SCS values.
+(Grimme's SCS-MP2 factors; the Psi4 options `MP2_OS_SCALE` and `MP2_SS_SCALE` change them). GAMESS EDS with `SCS=.T.` prints the SCS values.
 
 Density fitting (RI)
 --------------------
 
-`scf_type="df"` uses density fitting in the SCF (Psi4, `<basis>-jkfit`). `ints="df"` uses three-index
+`SCF_TYPE DF` uses density fitting in the SCF (Psi4, `<basis>-jkfit`). `MP2_TYPE DF` uses three-index
 factors with the `<basis>-ri` auxiliary basis (option `DF_BASIS_MP2`) for E(DS,20) and all MP2-level terms;
-`ints="exact"` uses exact four-index integrals (small systems). The factors are built by psi4 DFHelper,
+`MP2_TYPE CONV` uses exact four-index integrals (small systems). The factors are built by psi4 DFHelper,
 kept in core when they fit and on disk otherwise; (ia|jb) is never stored whole.
 
 Multipole electrostatics and penetration

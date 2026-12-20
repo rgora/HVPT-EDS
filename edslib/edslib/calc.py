@@ -2,14 +2,21 @@
 # Copyright (C) 2026 Robert W. Gora
 """EDSCalculation: one EDS (+ CAMM electrostatics) calculation for a dimer, step by step.
 
-    calc = EDSCalculation(read_xyz("dimer.xyz"), basis="aug-cc-pvdz", scf_type="df")
+    dimer = psi4.geometry(open("dimer.psi4mol").read())   # two fragments separated by --, as for SAPT
+    psi4.set_options({"basis": "aug-cc-pvdz", "scf_type": "df", "mp2_type": "df"})
+    calc = EDSCalculation(dimer)
     result = calc.run(level="mp2", camm=True)         # or: calc.scf(); calc.hf(); calc.dispersion(); ...
 
-Intermediate objects (SCF wavefunctions, JK, DF factors, potentials) are computed once and kept as
-attributes, so that the individual steps can be run, inspected or repeated separately.
+The settings come from the Psi4 options (see EDSCalculation); keyword arguments override them for this
+calculation.  Intermediate objects (SCF wavefunctions, JK, DF factors, potentials) are computed once and
+kept as attributes, so that the individual steps can be run, inspected or repeated separately.
 """
+from contextlib import contextmanager
+import functools
+
 import numpy as np
 import psi4
+from psi4.driver.p4util import OptionsState
 
 from .df import DFFactors
 from .disp import Disp20
@@ -18,35 +25,99 @@ from .mp2 import MP2
 from .result import EDSResult
 from .system import Dimer
 
+## Convergence that edslib uses at least (tighter Psi4 settings are kept).
+CONVERGENCE = 1e-10
+## EDSCalculation settings and the Psi4 options they are read from.
+SETTINGS = ("basis", "scf_type", "mp2_type", "reference", "scs_scales", "freeze_core", "e_convergence",
+            "d_convergence", "df_memory")
+
+
+def _option(name, module="SCF"):
+    """Value of a Psi4 option: the module's own setting if the user gave one, else the global one."""
+    if psi4.core.has_option_changed(module, name):
+        return psi4.core.get_option(module, name)
+    return psi4.core.get_global_option(name)
+
+
+def psi4_settings():
+    """EDS settings from the current Psi4 options (see EDSCalculation for their meaning)."""
+    fc = str(psi4.core.get_global_option("FREEZE_CORE")).upper()
+    ref = "auto"
+    if psi4.core.has_global_option_changed("REFERENCE") or psi4.core.has_option_changed("SCF", "REFERENCE"):
+        ref = str(_option("REFERENCE")).lower()
+    return {"basis": psi4.core.get_global_option("BASIS").lower(),
+            "scf_type": str(_option("SCF_TYPE")).lower(),
+            "mp2_type": str(psi4.core.get_global_option("MP2_TYPE")).lower(),
+            "reference": ref,
+            "scs_scales": (psi4.core.get_global_option("MP2_OS_SCALE"), psi4.core.get_global_option("MP2_SS_SCALE")),
+            "freeze_core": fc not in ("FALSE", "0"),
+            "e_convergence": min(_option("E_CONVERGENCE"), CONVERGENCE),
+            "d_convergence": min(_option("D_CONVERGENCE"), CONVERGENCE),
+            "df_memory": None}
+
+
+## Options also set locally for the SCF module (local settings, e.g. from psi4.energy(), win over globals).
+SCF_LOCAL = ("e_convergence", "d_convergence", "scf_type", "reference")
+
+
+def _with_options(step):
+    """Run an EDSCalculation step with the calculation's Psi4 options (restored afterwards)."""
+    @functools.wraps(step)
+    def wrapper(self, *args, **kwargs):
+        with self.options():
+            return step(self, *args, **kwargs)
+    return wrapper
+
 
 class EDSCalculation:
     """Variational-perturbational interaction energy decomposition (EDS) for a dimer in the dimer basis.
 
-    reference: 'rhf', 'uhf' or 'auto' (RHF when both monomers are singlets, otherwise UHF).
-    scf_type:  'pk' or 'direct' (exact integrals, for comparison with GAMESS) or 'df'.
-    ints:      three-index factors for E(DS,20) and MP2: 'df' (psi4 DFHelper with the RI basis,
-               DF_BASIS_MP2, default {basis}-ri), 'exact' (small systems only) or 'auto' (exact for exact SCF
-               and at most 150 basis functions, else df).
-    scs_scales: (opposite-spin, same-spin) factors for the ...SCS components (GAMESS EDS defaults).
-    freeze_core: exclude core orbitals from E(DS,20) (MP2-level terms: not implemented yet).
-    df_memory:  bytes for DFHelper (AO integrals kept in core if they fit, MO factors on disk);
-                default half of psi4's memory.
+    molecule: a Psi4 molecule with two fragments separated by ``--`` (each with its charge and multiplicity),
+    or an edslib.system.Dimer.  The settings are read from the Psi4 options when the object is made;
+    keyword arguments of the same name override them:
+
+    basis:       BASIS.
+    scf_type:    SCF_TYPE: 'pk' or 'direct' (exact integrals, for comparison with GAMESS) or 'df'.
+    mp2_type:    MP2_TYPE: 'df' (RI for E(DS,20) and the MP2-level terms, psi4 DFHelper with DF_BASIS_MP2,
+                 default {basis}-ri) or 'conv' (exact four-index integrals, small systems).
+    reference:   REFERENCE if the user set it, otherwise 'auto': RHF when both monomers are singlets, else UHF.
+    scs_scales:  (MP2_OS_SCALE, MP2_SS_SCALE), the factors of the ...SCS components (Psi4 and GAMESS EDS
+                 defaults 6/5 and 1/3).
+    freeze_core: FREEZE_CORE; excludes core orbitals from E(DS,20) (MP2-level terms: not implemented yet).
+    e_convergence, d_convergence: SCF convergence, at most 1e-10 (tighter user settings are kept).
+    df_memory:   bytes for DFHelper (AO integrals kept in core if they fit, MO factors on disk);
+                 default half of psi4's memory.
+    options:     further Psi4 options set for the SCF runs of this calculation.
     """
 
-    def __init__(self, dimer: Dimer, basis="aug-cc-pvdz", reference="auto", scf_type="pk", ints="auto",
-                 e_convergence=1e-10, d_convergence=1e-10, scs_scales=(6 / 5, 1 / 3), freeze_core=False,
-                 df_memory=None, options=None):
+    def __init__(self, molecule, options=None, **overrides):
+        unknown = set(overrides) - set(SETTINGS)
+        if unknown:
+            raise TypeError(f"unknown EDSCalculation settings: {', '.join(sorted(unknown))}")
+        dimer = molecule if isinstance(molecule, Dimer) else Dimer.from_psi4(molecule)
+        s = psi4_settings()
+        s.update(overrides)
+        if not s["basis"]:
+            raise ValueError("no basis set: set the Psi4 option BASIS or pass basis=")
+        mp2_type = s["mp2_type"].lower()
+        if mp2_type not in ("df", "conv"):
+            raise ValueError("mp2_type must be 'df' or 'conv'")
+        reference = s["reference"].lower()
+        closed = dimer.A.multiplicity == 1 and dimer.B.multiplicity == 1
         if reference == "auto":
-            reference = "rhf" if dimer.A.multiplicity == 1 and dimer.B.multiplicity == 1 else "uhf"
-        reference = reference.lower()
-        if reference == "rhf" and (dimer.A.multiplicity != 1 or dimer.B.multiplicity != 1):
+            reference = "rhf" if closed else "uhf"
+        if reference not in ("rhf", "uhf"):
+            raise ValueError("EDS needs an RHF or UHF reference")
+        if reference == "rhf" and not closed:
             raise ValueError("RHF requires closed-shell monomers; use reference='uhf'")
-        self.dimer, self.basis_name, self.reference = dimer, basis, reference
-        self.scf_type, self.ints_request = scf_type, ints
-        self.scs_scales, self.freeze_core, self.df_memory = tuple(scs_scales), freeze_core, df_memory
-        self.psi4_options = {"basis": basis, "scf_type": scf_type, "e_convergence": e_convergence,
-                             "d_convergence": d_convergence, "guess": "sad", "maxiter": 200,
-                             "ints_tolerance": 1e-14, "freeze_core": freeze_core}
+        self.dimer, self.basis_name, self.reference = dimer, s["basis"], reference
+        self.scf_type, self.mp2_type = s["scf_type"].lower(), mp2_type
+        self.scs_scales = tuple(float(x) for x in s["scs_scales"])
+        self.freeze_core, self.df_memory = bool(s["freeze_core"]), s["df_memory"]
+        self.psi4_options = {"basis": self.basis_name, "scf_type": self.scf_type, "mp2_type": mp2_type,
+                             "e_convergence": s["e_convergence"], "d_convergence": s["d_convergence"],
+                             "guess": "sad", "maxiter": 200, "ints_tolerance": 1e-14,
+                             "freeze_core": self.freeze_core}
         if options:
             self.psi4_options.update(options)
         self.components, self.details = {}, {"scs_scales": list(self.scs_scales)}
@@ -59,10 +130,24 @@ class EDSCalculation:
     def _set_options(self):
         psi4.set_options(self.psi4_options)
         psi4.set_options({"reference": self.reference})
+        local = dict(self.psi4_options, reference=self.reference)
+        for key in SCF_LOCAL:                                   # local SCF settings win over globals
+            psi4.core.set_local_option("SCF", key.upper(), local[key])
 
+    @contextmanager
+    def options(self):
+        """The Psi4 options of this calculation, set for the duration of a step and restored afterwards."""
+        stash = OptionsState(*([k.upper()] for k in list(self.psi4_options) + ["reference"]),
+                             *(["SCF", k.upper()] for k in SCF_LOCAL))
+        self._set_options()
+        try:
+            yield
+        finally:
+            stash.restore()
+
+    @_with_options
     def scf(self):
         """SCF for the dimer and for both monomers in the dimer basis."""
-        self._set_options()
         self.mol = dict(zip(("AB", "A", "B"), self.dimer.molecules()))
         self.wfn = {}
         for key in ("AB", "A", "B"):
@@ -75,10 +160,8 @@ class EDSCalculation:
 
     @property
     def ints(self):
-        if self.ints_request != "auto":
-            return self.ints_request
-        exact_scf = self.scf_type.lower() in ("pk", "direct", "out_of_core")
-        return "exact" if exact_scf and self.nbf <= 150 else "df"
+        """Three-index factors: 'df' (MP2_TYPE DF) or 'exact' (MP2_TYPE CONV)."""
+        return "df" if self.mp2_type == "df" else "exact"
 
     @property
     def df(self):
@@ -97,6 +180,7 @@ class EDSCalculation:
 
     # ------------------------------------------------------------------ steps
 
+    @_with_options
     def hf(self):
         """E(EL,10), DE(HL), E(EX,HL), DE(DEL,HF), DE(HF)."""
         if self.wfn is None:
@@ -107,6 +191,7 @@ class EDSCalculation:
         self.components.update(comps)
         return comps
 
+    @_with_options
     def dispersion(self):
         """E(DS,20) with OS, SS and SCS parts."""
         if self.wfn is None:
@@ -117,6 +202,7 @@ class EDSCalculation:
         self.components.update(comps)
         return comps
 
+    @_with_options
     def mp2(self):
         """E(MP,2), E(EL,R,12) (relaxed MP2 monomer densities), DE(EX-DEL,2), DE(MP2), with OS/SS/SCS parts.
 
@@ -156,6 +242,7 @@ class EDSCalculation:
         self.components.update(out)
         return out
 
+    @_with_options
     def multipole_electrostatics(self, levels=None, lmax=4):
         """CAMM electrostatics E_el,MTP (R^-1 ... R^-(lmax+1)), exact electrostatics and penetration.
 
@@ -169,25 +256,27 @@ class EDSCalculation:
         me = MultipoleElectrostatics(self.mol["AB"], self.wfn["AB"], self.basis_name, ints=self.ints,
                                      scs_scales=self.scs_scales, lmax=lmax)
         self.camm = me.compute(levels)
-        self._set_options()
         return self.camm
 
     def result(self):
         return EDSResult(dict(self.components), self.reference, self.basis_name, self.scf_type,
                          dict(self.details), self.camm)
 
-    def run(self, level="mp2", dispersion=True, camm=False):
-        """level 'hf' (HF terms; E(DS,20) if dispersion) or 'mp2' (full decomposition); camm adds the CAMM
-        multipole electrostatics and penetration energy (MCBS) for the densities of that level."""
+    @_with_options
+    def run(self, level="mp2", dispersion=True, camm=False, lmax=4):
+        """level 'hf' (HF terms; E(DS,20) if dispersion), 'mp2' or 'scs-mp2' (full decomposition; the two differ
+        only in the energy edslib.psi4_interface returns); camm adds the CAMM multipole electrostatics and
+        penetration energy (MCBS) for the densities of that level."""
         level = level.lower()
-        if level not in ("hf", "mp2"):
-            raise ValueError("level must be 'hf' or 'mp2'")
+        if level not in ("hf", "mp2", "scs-mp2"):
+            raise ValueError("level must be 'hf', 'mp2' or 'scs-mp2'")
         self.scf()
         self.hf()
-        if dispersion or level == "mp2":
+        if dispersion or level != "hf":
             self.dispersion()
-        if level == "mp2":
+        if level != "hf":
             self.mp2()
         if camm:
-            self.multipole_electrostatics()
+            self.multipole_electrostatics(lmax=lmax)
+        self.details["level"] = level
         return self.result()

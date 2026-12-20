@@ -12,6 +12,12 @@ from edslib.mp2 import MP2, ao_factor
 
 DATA = os.path.join(os.path.dirname(__file__), "data")
 
+
+def eds(mol, level="mp2", dispersion=True, **settings):
+    """EDS with explicit settings (basis aug-cc-pVDZ unless given)."""
+    settings.setdefault("basis", "aug-cc-pvdz")
+    return edslib.EDSCalculation(mol, **settings).run(level=level, dispersion=dispersion)
+
 # GAMESS EDS 2.9.0, water dimer, aug-cc-pVDZ, all electrons, conventional integrals, SCS=.T. (printed values
 # are SCS-scaled: 6/5 OS + 1/3 SS)
 GAMESS_WATER_SCS = {
@@ -24,7 +30,7 @@ GAMESS_WATER_SCS = {
 
 
 def load(name):
-    return edslib.read_xyz(os.path.join(DATA, name))
+    return edslib.read_geometry(os.path.join(DATA, name))
 
 
 # GAMESS RI-EDS (EDS 2.9.0 with RI MP2, auxiliary basis ACCD = aug-cc-pVDZ-RI), same system, exact SCF, SCS=.T.
@@ -40,14 +46,14 @@ GAMESS_WATER_RI_SCS = {
 @pytest.mark.slow
 @pytest.mark.parametrize("reference", ["rhf", "uhf"])
 def test_water_mp2_vs_gamess(reference):
-    r = edslib.run_eds(load("water.xyz"), reference=reference, scf_type="pk", disp_ints="exact")
+    r = eds(load("water.psi4mol"), reference=reference, scf_type="pk", mp2_type="conv")
     for key, ref in GAMESS_WATER_SCS.items():
         assert r.components[key] == pytest.approx(ref, abs=5e-9), key
 
 
 def test_water_ri_mp2_vs_gamess_ri():
     """Exact SCF, RI (aug-cc-pVDZ-RI) for E(DS,20) and the MP2-level terms."""
-    r = edslib.run_eds(load("water.xyz"), scf_type="pk", disp_ints="df")
+    r = eds(load("water.psi4mol"), scf_type="pk", mp2_type="df")
     for key, ref in GAMESS_WATER_RI_SCS.items():
         assert r.components[key] == pytest.approx(ref, abs=RI_TOL), key
 
@@ -65,10 +71,10 @@ def _monomer_mp2(mono, reference, field):
     return wfn, MP2(wfn, ao_factor(wfn.basisset(), "df", aux))
 
 
-@pytest.mark.parametrize("name,reference", [("water.xyz", "rhf"), ("oh_water.xyz", "uhf")])
+@pytest.mark.parametrize("name,reference", [("water.psi4mol", "rhf"), ("oh_water.psi4mol", "uhf")])
 def test_relaxed_density_finite_field(name, reference):
     """Tr(D_relaxed mu) must equal dE2/dF for each spin component (monomer B in the dimer basis)."""
-    _, _, mono = load(name).molecules()
+    _, _, mono = edslib.Dimer.from_psi4(load(name)).molecules()
     F = 1e-4
     Ep = _monomer_mp2(mono, reference, F)[1].energy()
     Em = _monomer_mp2(mono, reference, -F)[1].energy()
@@ -84,8 +90,8 @@ def test_relaxed_density_finite_field(name, reference):
 
 
 def test_ump2_energy_vs_psi4():
-    d = load("oh_water.xyz")
-    mol, _, _ = d.molecules()
+    d = load("oh_water.psi4mol")
+    mol, _, _ = edslib.Dimer.from_psi4(d).molecules()
     psi4.set_options({"basis": "aug-cc-pvdz", "scf_type": "pk", "reference": "uhf", "mp2_type": "df",
                       "e_convergence": 1e-10, "d_convergence": 1e-10})
     _, wfn = psi4.energy("mp2", molecule=mol, return_wfn=True)

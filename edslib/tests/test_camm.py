@@ -29,8 +29,8 @@ def test_inverse_r_derivatives_finite_difference():
 
 
 def _dimer(shift=0.0, basis="aug-cc-pvdz", scf_type="pk"):
-    """Water dimer of tests/data/water.xyz with monomer B moved by `shift` Angstrom along O...O."""
-    d = edslib.read_xyz(os.path.join(DATA, "water.xyz"))
+    """Water dimer of tests/data/water.psi4mol with monomer B moved by `shift` Angstrom along O...O."""
+    d = edslib.Dimer.from_psi4(edslib.read_geometry(os.path.join(DATA, "water.psi4mol")))
     oA, oB = np.array(d.A.atoms[0][1:]), np.array(d.B.atoms[0][1:])
     u = (oB - oA) / np.linalg.norm(oB - oA)
     d.B.atoms = [(s, *(np.array(xyz) + shift * u)) for s, *xyz in d.B.atoms]
@@ -95,7 +95,7 @@ def test_penetration_decays_with_distance():
 
 def test_open_shell_monomer_rejected():
     psi4.set_memory("2 GB")
-    d = edslib.read_xyz(os.path.join(DATA, "oh_water.xyz"))
+    d = edslib.read_geometry(os.path.join(DATA, "oh_water.psi4mol"))
     calc = edslib.EDSCalculation(d, basis="cc-pvdz", reference="uhf", scf_type="df")
     calc.scf()
     with pytest.raises(NotImplementedError):
@@ -106,7 +106,7 @@ def test_calculation_and_cli(tmp_path):
     """EDSCalculation.run(camm=True), the table and the CLI with JSON output."""
     from edslib.cli import main
     out = tmp_path / "water.json"
-    main([os.path.join(DATA, "water.xyz"), "--basis", "cc-pvdz", "--scf-type", "df", "--level", "hf",
+    main([os.path.join(DATA, "water.psi4mol"), "--basis", "cc-pvdz", "--scf-type", "df", "--level", "hf",
           "--camm", "--json", str(out), "--output", str(tmp_path / "psi4.out"), "--memory", "2 GB"])
     data = json.load(open(out))
     c, m = data["components_hartree"], data["camm_hartree"]

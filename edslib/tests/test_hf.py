@@ -10,6 +10,12 @@ import edslib
 
 DATA = os.path.join(os.path.dirname(__file__), "data")
 
+
+def eds(mol, level="mp2", dispersion=True, **settings):
+    """EDS with explicit settings (basis aug-cc-pVDZ unless given)."""
+    settings.setdefault("basis", "aug-cc-pvdz")
+    return edslib.EDSCalculation(mol, **settings).run(level=level, dispersion=dispersion)
+
 # GAMESS EDS 2.9.0 (GAMESS 15 JUL 2024 R2 P1), water dimer, aug-cc-pVDZ (spherical), DCBS, CONV=1D-10
 GAMESS_WATER = {
     "DE(HL)": -0.00173998060699887,
@@ -21,30 +27,30 @@ GAMESS_WATER = {
 
 
 def water():
-    return edslib.read_xyz(os.path.join(DATA, "water.xyz"))
+    return edslib.read_geometry(os.path.join(DATA, "water.psi4mol"))
 
 
 @pytest.mark.parametrize("reference", ["rhf", "uhf"])
 def test_water_vs_gamess(reference):
-    r = edslib.run_eds(water(), reference=reference, scf_type="pk", level="hf", dispersion=False)
+    r = eds(water(), reference=reference, scf_type="pk", level="hf", dispersion=False)
     for key, ref in GAMESS_WATER.items():
         assert r.components[key] == pytest.approx(ref, abs=1e-8), key
     assert abs(r.details["E_AB_functional_error"]) < 1e-9
 
 
 def test_water_df_close_to_exact():
-    r = edslib.run_eds(water(), scf_type="df", level="hf", dispersion=False)
+    r = eds(water(), scf_type="df", level="hf", dispersion=False)
     for key, ref in GAMESS_WATER.items():
         assert r.components[key] == pytest.approx(ref, abs=5e-6), key
 
 
-@pytest.mark.parametrize("name,reference", [("water.xyz", "rhf"), ("oh_water.xyz", "uhf")])
+@pytest.mark.parametrize("name,reference", [("water.psi4mol", "rhf"), ("oh_water.psi4mol", "uhf")])
 def test_elst10_vs_sapt0(name, reference):
-    d = edslib.read_xyz(os.path.join(DATA, name))
-    r = edslib.run_eds(d, reference=reference, scf_type="df", level="hf", dispersion=False)
+    d = edslib.read_geometry(os.path.join(DATA, name))
+    r = eds(d, reference=reference, scf_type="df", level="hf", dispersion=False)
     psi4.core.clean()
-    mol = psi4.geometry(d.psi4_string())
-    psi4.set_options({"reference": reference, "scf_type": "df"})
+    mol = psi4.geometry(edslib.Dimer.from_psi4(d).psi4_string())
+    psi4.set_options({"basis": "aug-cc-pvdz", "reference": reference, "scf_type": "df"})
     psi4.energy("sapt0", molecule=mol)
     assert r.components["E(EL,10)"] == pytest.approx(psi4.variable("SAPT ELST10,R ENERGY"), abs=1e-9)
 
@@ -62,16 +68,16 @@ GAMESS_OH_WATER_UMP2 = {"E(MP,2)": -0.00135820743325077, "DE(MP2)": -0.004244403
 
 
 def test_oh_water_uhf_vs_gamess():
-    d = edslib.read_xyz(os.path.join(DATA, "oh_water.xyz"))
-    r = edslib.run_eds(d, reference="uhf", scf_type="pk", level="hf", dispersion=False)
+    d = edslib.read_geometry(os.path.join(DATA, "oh_water.psi4mol"))
+    r = eds(d, reference="uhf", scf_type="pk", level="hf", dispersion=False)
     for key, ref in GAMESS_OH_WATER_UHF.items():
         assert r.components[key] == pytest.approx(ref, abs=1e-8), key
 
 
 @pytest.mark.slow
 def test_oh_water_ump2_vs_gamess():
-    d = edslib.read_xyz(os.path.join(DATA, "oh_water.xyz"))
-    r = edslib.run_eds(d, reference="uhf", scf_type="pk", disp_ints="exact")
+    d = edslib.read_geometry(os.path.join(DATA, "oh_water.psi4mol"))
+    r = eds(d, reference="uhf", scf_type="pk", mp2_type="conv")
     for key, ref in GAMESS_OH_WATER_UMP2.items():
         assert r.components[key] == pytest.approx(ref, abs=1e-8), key
 
@@ -82,17 +88,17 @@ GAMESS_WATER_DS20_SCS = -0.0028441307563177006
 
 @pytest.mark.slow
 def test_water_disp20_vs_gamess_exact():
-    r = edslib.run_eds(water(), scf_type="pk", level="hf", disp_ints="exact")
+    r = eds(water(), scf_type="pk", level="hf", mp2_type="conv")
     assert r.components["E(DS,20)SCS"] == pytest.approx(GAMESS_WATER_DS20_SCS, abs=1e-8)
     assert r.components["E(DS,20)"] == pytest.approx(r.components["E(DS,20)OS"] + r.components["E(DS,20)SS"])
 
 
-@pytest.mark.parametrize("name,reference", [("water.xyz", "rhf"), ("water.xyz", "uhf"), ("oh_water.xyz", "uhf")])
+@pytest.mark.parametrize("name,reference", [("water.psi4mol", "rhf"), ("water.psi4mol", "uhf"), ("oh_water.psi4mol", "uhf")])
 def test_disp20_vs_sapt0(name, reference):
-    d = edslib.read_xyz(os.path.join(DATA, name))
-    r = edslib.run_eds(d, reference=reference, scf_type="df", level="hf", disp_ints="df")
+    d = edslib.read_geometry(os.path.join(DATA, name))
+    r = eds(d, reference=reference, scf_type="df", level="hf", mp2_type="df")
     psi4.core.clean()
-    mol = psi4.geometry(d.psi4_string())
-    psi4.set_options({"reference": reference, "scf_type": "df"})
+    mol = psi4.geometry(edslib.Dimer.from_psi4(d).psi4_string())
+    psi4.set_options({"basis": "aug-cc-pvdz", "reference": reference, "scf_type": "df"})
     psi4.energy("sapt0", molecule=mol)
     assert r.components["E(DS,20)"] == pytest.approx(psi4.variable("SAPT DISP20 ENERGY"), abs=1e-10)
