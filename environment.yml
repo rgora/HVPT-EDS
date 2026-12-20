@@ -1,0 +1,9 @@
+name: edslib
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - psi4>=1.11
+  - numpy
+  - pytest
+  - pip

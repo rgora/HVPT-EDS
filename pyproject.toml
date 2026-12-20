@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "edslib"
+version = "1.0.0"
+description = "Hybrid variational-perturbational interaction energy decomposition (EDS) with SCS and RI on top of Psi4"
+readme = "README.md"
+requires-python = ">=3.10"
+# psi4 is not on PyPI: install it from conda-forge (see README); its version is checked at import time.
+dependencies = ["numpy"]
+license = "LGPL-3.0-or-later"
+license-files = ["COPYING", "COPYING.LESSER"]
+authors = [{ name = "Robert W. Góra", email = "robert.gora@pwr.edu.pl" }]
+keywords = ["quantum chemistry", "intermolecular interactions", "energy decomposition", "psi4", "MP2", "SCS"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Intended Audience :: Science/Research",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/rgora/edslib"
+
+[project.scripts]
+edslib = "edslib.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["edslib*"]
+
+[tool.pytest.ini_options]
+markers = ["slow: reference calculations with exact four-index integrals (minutes each)"]
+
+[tool.ruff]
+line-length = 130
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E702", "E741"]
