@@ -1,5 +1,7 @@
 # HVPT-EDS
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25460059.svg)](https://doi.org/10.5281/zenodo.25460059)
+
 Hybrid variational–perturbational interaction-energy decomposition (EDS). The method partitions HF
 interaction energies into electrostatics, Heitler–London exchange and delocalisation, and resolves MP2
 correlation into the correlation correction to electrostatics (EL12), direct dispersion and a residual

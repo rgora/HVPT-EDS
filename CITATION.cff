@@ -5,6 +5,7 @@ type: software
 version: 1.0.1
 # date-released: YYYY-MM-DD   (set on release)
 license: LGPL-3.0-or-later
+doi: 10.5281/zenodo.25460059   # concept DOI, all versions (Zenodo)
 repository-code: "https://github.com/rgora/HVPT-EDS"
 authors:
   - family-names: "Góra"
@@ -19,4 +20,3 @@ keywords:
   - spin-component scaling
   - Psi4
 # preferred-citation: the accompanying article, to be added on acceptance (title, journal, DOI).
-# identifiers: Zenodo DOI, to be added after the first release.
