@@ -49,6 +49,33 @@ def test_elst10_vs_sapt0(name, reference):
     assert r.components["E(EL,10)"] == pytest.approx(psi4.variable("SAPT ELST10,R ENERGY"), abs=1e-9)
 
 
+# GAMESS EDS 2.9.0, OH(doublet)...H2O, aug-cc-pVDZ, UHF, exact integrals, CONV=1D-10.  GAMESS gives the HF
+# partition and the total UMP2 correction for UHF; E(EL,R,12) and E(DS,20) are not available there.
+GAMESS_OH_WATER_UHF = {
+    "DE(HL)": 0.000557041679002168,
+    "E(EL,10)": -0.0114818581979215,
+    "E(EX,HL)": 0.0120388998769236,
+    "DE(DEL,HF)": -0.00344323756769427,
+    "DE(HF)": -0.00288619588869210,
+}
+GAMESS_OH_WATER_UMP2 = {"E(MP,2)": -0.00135820743325077, "DE(MP2)": -0.00424440332194287}
+
+
+def test_oh_water_uhf_vs_gamess():
+    d = edslib.read_xyz(os.path.join(DATA, "oh_water.xyz"))
+    r = edslib.run_eds(d, reference="uhf", scf_type="pk", level="hf", dispersion=False)
+    for key, ref in GAMESS_OH_WATER_UHF.items():
+        assert r.components[key] == pytest.approx(ref, abs=1e-8), key
+
+
+@pytest.mark.slow
+def test_oh_water_ump2_vs_gamess():
+    d = edslib.read_xyz(os.path.join(DATA, "oh_water.xyz"))
+    r = edslib.run_eds(d, reference="uhf", scf_type="pk", disp_ints="exact")
+    for key, ref in GAMESS_OH_WATER_UMP2.items():
+        assert r.components[key] == pytest.approx(ref, abs=1e-8), key
+
+
 # GAMESS EDS with SCS=.T. prints the spin-component-scaled dispersion (6/5 OS + 1/3 SS) as E(DS,20)
 GAMESS_WATER_DS20_SCS = -0.0028441307563177006
 

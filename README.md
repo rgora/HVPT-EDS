@@ -56,7 +56,8 @@ More in `examples/` and in the documentation (`cd docs && doxygen`, then open `d
 ## Validation
 
 With exact integrals all HF and MP2-level components (SCS) agree with GAMESS EDS within 1e-8 Eh for the
-water dimer, and the RI terms agree with GAMESS RI-EDS within 1e-8 Eh. E(EL,10) and E(DS,20) agree with
+water dimer, and the RI terms agree with GAMESS RI-EDS within 1e-8 Eh. For the open-shell OH···H2O dimer
+the UHF HF partition and the total UMP2 correction agree with GAMESS EDS within 1e-8 Eh. E(EL,10) and E(DS,20) agree with
 Psi4 SAPT0 (closed and open shell). For nucleobase pairs (aug-cc-pVDZ, DF throughout) the largest difference
 from GAMESS RI-EDS is 1.1e-5 Eh. Details: `docs/validation.md` and `validation/`.
 
