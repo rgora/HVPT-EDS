@@ -56,6 +56,7 @@ psi4.set_num_threads(4)
 dimer = edslib.read_geometry("dimer.psi4mol")          # or psi4.geometry("""...""")
 psi4.set_options({"basis": "aug-cc-pvdz", "scf_type": "df", "mp2_type": "df"})
 e = psi4.energy("eds-scs-mp2", camm=True)             # camm: CAMM electrostatics and penetration
+# camm=True, lmax=6: complete series up to R^-7; camm=True, kmax=4: all interactions of moments up to hexadecapoles
 print(psi4.variable("EDS DISP20 SCS ENERGY"))
 ```
 
@@ -96,7 +97,8 @@ the dimer SCF wavefunction):
 
 Spin parts insert `OS`, `SS` or `SCS` before `ENERGY`, e.g. `EDS DISP20 OS ENERGY`. With `camm=True`, for
 each level `L` of `HF`, `MP2`, `SCS-MP2`: `EDS L ELST MTP ENERGY` (up to R^-5), `EDS L ELST MCBS ENERGY` (exact,
-monomer basis) and `EDS L PENETRATION ENERGY`. `EDS HF INTERACTION ENERGY` (or `MP2`, `SCS-MP2`) holds the
+monomer basis) and `EDS L PENETRATION ENERGY`. `EDS CAMM LMAX` and `EDS CAMM KMAX` record the truncation (`lmax`, `kmax`; see
+the theory page). `EDS HF INTERACTION ENERGY` (or `MP2`, `SCS-MP2`) holds the
 returned energy.
 
 Command line
@@ -106,7 +108,7 @@ Command line
 edslib dimer.psi4mol --basis aug-cc-pvdz --scf-type df --mp2-type df --threads 4 --memory "8 GB" --camm --json dimer.json
 ```
 
-`--level hf|mp2|scs-mp2`; `--reference rhf|uhf` (default from the multiplicities); `--scf-type pk|direct|df`;
+`--level hf|mp2|scs-mp2`; `--lmax`, `--kmax` (CAMM truncation); `--reference rhf|uhf` (default from the multiplicities); `--scf-type pk|direct|df`;
 `--mp2-type df|conv`.
 
 Python

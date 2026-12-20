@@ -77,10 +77,19 @@ Cumulative atomic multipole moments (CAMM; Sokalski & Poirier, Chem. Phys. Lett.
 Sawaryn, J. Chem. Phys. 87, 526 (1987)) are Cartesian, non-traceless moments of the charge density (nuclei
 minus electrons) up to rank 4 on every atom, obtained from a Mulliken-type partition of the AO density.
 The multipole electrostatic energy is grouped by the total rank $L = l_A + l_B$ (terms
-$\sim R^{-(L+1)}$), and the table gives cumulative values up to $R^{-5}$.
+$\sim R^{-(L+1)}$), and the table gives cumulative values. Two truncations can be chosen independently:
+
+- `lmax`: the complete asymptotic series up to $R^{-(\mathrm{lmax}+1)}$, with atomic moments up to rank `lmax`
+  (default `lmax = 4`, i.e. up to $R^{-5}$);
+- `kmax`: atomic moments up to rank `kmax` (4 = hexadecapoles) and all their interactions, whatever their
+  $R$ dependence ($L$ up to 2 `kmax`); terms with $L$ above `kmax` are then incomplete as an asymptotic order.
+
+Given both, both limits apply. For the water dimer (HF, aug-cc-pVDZ) the penetration energy is −1.75 kcal/mol
+with the default ($R^{-5}$), −1.80 kcal/mol with `lmax = 8` and −1.25 kcal/mol with `kmax = 4` alone, so the
+truncation is part of the definition of $E_{\mathrm{pen}}$ and is printed with it.
 
 ```math
-E_{\mathrm{pen}} = E_{\mathrm{el}}^{\mathrm{exact}} - \sum_{L=0}^{4} E_{\mathrm{el,MTP}}^{(L)}
+E_{\mathrm{pen}} = E_{\mathrm{el}}^{\mathrm{exact}} - \sum_{L=0}^{\mathrm{lmax}} E_{\mathrm{el,MTP}}^{(L)}
 ```
 
 Both terms use the same charge distributions, those of the monomers in their own basis (MCBS), for the HF,

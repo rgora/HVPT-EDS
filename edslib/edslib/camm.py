@@ -6,7 +6,10 @@ Multipole electrostatics from cumulative atomic multipole moments (CAMM) and the
 The monomers are described in their own basis set (MCBS).  For each density level (HF and, optionally,
 relaxed MP2 and SCS-MP2 densities) the module gives
 
-  * E_el,MTP by total rank L = l_A + l_B (terms ~ R^-(L+1)), L = 0..lmax, i.e. up to R^-5 for lmax = 4;
+  * E_el,MTP by total rank L = l_A + l_B (terms ~ R^-(L+1)), from atomic moments of rank l <= kmax;
+  * two truncations, chosen with resolve_truncation(): lmax alone keeps the complete asymptotic series up to
+    R^-(lmax+1) (moments up to rank lmax, default lmax = 4, i.e. R^-5); kmax alone keeps all interactions of
+    moments up to rank kmax whatever their R dependence (L up to 2 kmax); both apply both limits;
   * the exact Coulomb interaction of the same two charge distributions;
   * the penetration energy, exact - sum_L E_L.
 
@@ -23,7 +26,7 @@ import psi4
 from .df import DFFactors
 from .hf import JKHelper
 from .mp2 import MP2
-from .sites import KMAX, Sites
+from .sites import KMAX, LMAX, Sites
 
 ## Density levels and the labels used in results and tables.
 LEVELS = {"hf": "HF", "mp2": "MP2", "scs-mp2": "SCS-MP2"}
@@ -79,6 +82,27 @@ class Monomer:
         return out
 
 
+def resolve_truncation(lmax=None, kmax=None):
+    """(lmax, kmax) of the multipole series from the user's choice.
+
+    neither:      lmax = kmax = 4, the complete series up to R^-5 (default);
+    lmax only:    kmax = lmax, the complete asymptotic series up to R^-(lmax+1);
+    kmax only:    lmax = 2 kmax, all interactions of moments up to rank kmax, whatever their R dependence;
+    both:         moments up to rank kmax and terms up to R^-(lmax+1) (lmax <= 2 kmax)."""
+    if lmax is None and kmax is None:
+        lmax, kmax = LMAX, KMAX
+    elif kmax is None:
+        kmax = lmax
+    elif lmax is None:
+        lmax = 2 * kmax
+    lmax, kmax = int(lmax), int(kmax)
+    if lmax < 0 or kmax < 0:
+        raise ValueError("lmax and kmax must not be negative")
+    if lmax > 2 * kmax:
+        raise ValueError(f"lmax = {lmax} needs moments up to rank {(lmax + 1) // 2} at least; kmax = {kmax}")
+    return lmax, kmax
+
+
 class MultipoleElectrostatics:
     """CAMM electrostatics, exact electrostatics and penetration for a closed-shell dimer (MCBS).
 
@@ -93,14 +117,15 @@ class MultipoleElectrostatics:
     @param basis_name  orbital basis name, also used to build the RI basis for the MP2 densities
     @param ints        'df' or 'exact' three-index factors for the relaxed MP2 densities
     @param scs_scales  (opposite-spin, same-spin) factors for the SCS-MP2 density
-    @param lmax        highest total rank L in E_el,MTP (terms up to R^-(lmax+1)); at most 2 * KMAX
+    @param lmax        highest total rank L in E_el,MTP (terms up to R^-(lmax+1)); see resolve_truncation
+    @param kmax        highest rank of the atomic moments; see resolve_truncation
     """
 
-    def __init__(self, dimer_mol, dimer_wfn, basis_name, ints="df", scs_scales=(6 / 5, 1 / 3), lmax=KMAX):
-        if not 0 <= lmax <= 2 * KMAX:
-            raise ValueError(f"lmax must be between 0 and {2 * KMAX}")
+    def __init__(self, dimer_mol, dimer_wfn, basis_name, ints="df", scs_scales=(6 / 5, 1 / 3), lmax=None,
+                 kmax=None):
+        self.lmax, self.kmax = resolve_truncation(lmax, kmax)
         self.dimer_mol, self.dimer_wfn, self.basis_name = dimer_mol, dimer_wfn, basis_name
-        self.ints, self.scs_scales, self.lmax = ints, tuple(scs_scales), lmax
+        self.ints, self.scs_scales = ints, tuple(scs_scales)
         self.molA, self.molB = dimer_mol.extract_subsets(1), dimer_mol.extract_subsets(2)
         self.basis = dimer_wfn.basisset()
         n = self.basis.nbf()
@@ -135,8 +160,8 @@ class MultipoleElectrostatics:
 
     def multipoles(self, level):
         """(CAMM of A, CAMM of B) for a density level."""
-        return (self.sitesA.multipoles(self.monA.density(level, self.scs_scales)),
-                self.sitesB.multipoles(self.monB.density(level, self.scs_scales)))
+        return (self.sitesA.multipoles(self.monA.density(level, self.scs_scales), kmax=self.kmax),
+                self.sitesB.multipoles(self.monB.density(level, self.scs_scales), kmax=self.kmax))
 
     def compute(self, levels=("hf",)):
         """Results for each level: dict with E_L, E_cum (by L, hartree), exact, penetration, lmax, basis."""
@@ -152,11 +177,12 @@ class MultipoleElectrostatics:
         out = {}
         for lv in levels:
             mA, mB = self.multipoles(lv)
-            EL = mA.energy(mB, lmax=self.lmax)
+            EL = mA.energy(mB, lmax=self.lmax, kmax=self.kmax)
             ex = self.exact(self.monA.embed(self.monA.density(lv, self.scs_scales)),
                             self.monB.embed(self.monB.density(lv, self.scs_scales)), jk)
             out[lv] = {"E_L": [float(x) for x in EL], "E_cum": [float(x) for x in np.cumsum(EL)],
-                       "exact": ex, "penetration": float(ex - EL.sum()), "lmax": self.lmax, "basis": "MCBS"}
+                       "exact": ex, "penetration": float(ex - EL.sum()), "lmax": self.lmax, "kmax": self.kmax,
+                       "basis": "MCBS"}
         jk.finalize()
         out["E_hf_monomers"] = [self.monA.wfn.energy(), self.monB.wfn.energy()]
         out["scs_scales"] = list(self.scs_scales)

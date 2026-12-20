@@ -243,8 +243,11 @@ class EDSCalculation:
         return out
 
     @_with_options
-    def multipole_electrostatics(self, levels=None, lmax=4):
-        """CAMM electrostatics E_el,MTP (R^-1 ... R^-(lmax+1)), exact electrostatics and penetration.
+    def multipole_electrostatics(self, levels=None, lmax=None, kmax=None):
+        """CAMM electrostatics E_el,MTP, exact electrostatics and penetration.
+
+        Truncation (edslib.camm.resolve_truncation): default the complete series up to R^-5; lmax alone up to
+        R^-(lmax+1); kmax alone all interactions of moments up to rank kmax; both: both limits.
 
         Monomers in their own basis (MCBS), closed-shell monomers only.  levels: any of 'hf', 'mp2',
         'scs-mp2' (default: 'hf', plus 'mp2' and 'scs-mp2' after mp2()).  See edslib.camm."""
@@ -254,7 +257,7 @@ class EDSCalculation:
         if levels is None:
             levels = ("hf", "mp2", "scs-mp2") if "E(MP,2)" in self.components else ("hf",)
         me = MultipoleElectrostatics(self.mol["AB"], self.wfn["AB"], self.basis_name, ints=self.ints,
-                                     scs_scales=self.scs_scales, lmax=lmax)
+                                     scs_scales=self.scs_scales, lmax=lmax, kmax=kmax)
         self.camm = me.compute(levels)
         return self.camm
 
@@ -263,10 +266,11 @@ class EDSCalculation:
                          dict(self.details), self.camm)
 
     @_with_options
-    def run(self, level="mp2", dispersion=True, camm=False, lmax=4):
+    def run(self, level="mp2", dispersion=True, camm=False, lmax=None, kmax=None):
         """level 'hf' (HF terms; E(DS,20) if dispersion), 'mp2' or 'scs-mp2' (full decomposition; the two differ
         only in the energy edslib.psi4_interface returns); camm adds the CAMM multipole electrostatics and
-        penetration energy (MCBS) for the densities of that level."""
+        penetration energy (MCBS) for the densities of that level, truncated by lmax/kmax as in
+        multipole_electrostatics."""
         level = level.lower()
         if level not in ("hf", "mp2", "scs-mp2"):
             raise ValueError("level must be 'hf', 'mp2' or 'scs-mp2'")
@@ -277,6 +281,6 @@ class EDSCalculation:
         if level != "hf":
             self.mp2()
         if camm:
-            self.multipole_electrostatics(lmax=lmax)
+            self.multipole_electrostatics(lmax=lmax, kmax=kmax)
         self.details["level"] = level
         return self.result()

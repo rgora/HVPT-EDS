@@ -16,6 +16,9 @@ release); results are unchanged.
   molecule file and `--mp2-type`.
 * Removed: xyz files with `nA=`/`chA=`/`mA=` on the comment line, `read_xyz`, `run_eds`, the `ints`/`disp_ints`
   and `auto` choice of integrals (use `MP2_TYPE`).
+* CAMM truncation in two independent forms: `lmax` (complete series up to R^-(lmax+1), default R^-5) and
+  `kmax` (rank of the atomic moments; alone: all their interactions); `--lmax`, `--kmax` on the command line,
+  variables `EDS CAMM LMAX`, `EDS CAMM KMAX`. The default result is unchanged.
 * Documentation pages written for GitHub; HTML documentation on GitHub Pages.
 
 ## 1.0.0 (2026-12-20)

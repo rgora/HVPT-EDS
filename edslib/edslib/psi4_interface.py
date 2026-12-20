@@ -55,13 +55,15 @@ def variables(result):
             out[f"EDS {lab} ELST MTP ENERGY"] = data["E_cum"][-1]
             out[f"EDS {lab} ELST MCBS ENERGY"] = data["exact"]
             out[f"EDS {lab} PENETRATION ENERGY"] = data["penetration"]
+            out["EDS CAMM LMAX"], out["EDS CAMM KMAX"] = float(data["lmax"]), float(data["kmax"])
     return out
 
 
-def run(molecule=None, level="mp2", camm=False, ri=None, lmax=4, **overrides):
+def run(molecule=None, level="mp2", camm=False, ri=None, lmax=None, kmax=None, **overrides):
     """Run EDS on a Psi4 molecule (default: the active one) with the current Psi4 options.
 
-    level: 'hf', 'mp2' or 'scs-mp2'; camm: CAMM electrostatics and penetration; ri: shortcut for
+    level: 'hf', 'mp2' or 'scs-mp2'; camm: CAMM electrostatics and penetration, truncated by lmax (complete
+    series up to R^-(lmax+1), default R^-5) and/or kmax (rank of the atomic moments); ri: shortcut for
     mp2_type 'df' (True) or 'conv' (False); further keyword arguments override the Psi4 options as in
     EDSCalculation.  Stores the Psi4 variables and returns the edslib.result.EDSResult."""
     if molecule is None:
@@ -69,7 +71,7 @@ def run(molecule=None, level="mp2", camm=False, ri=None, lmax=4, **overrides):
     if ri is not None:
         overrides["mp2_type"] = "df" if ri else "conv"
     calc = EDSCalculation(molecule, **overrides)
-    result = calc.run(level=level, camm=camm, lmax=lmax)
+    result = calc.run(level=level, camm=camm, lmax=lmax, kmax=kmax)
     _store(result, calc.wfn["AB"], level)
     return result
 
@@ -88,10 +90,10 @@ def _procedure(level):
     def run_eds(name, **kwargs):
         molecule = kwargs.pop("molecule", None) or psi4.core.get_active_molecule()
         camm = kwargs.pop("camm", False)
-        lmax = kwargs.pop("lmax", 4)
+        lmax, kmax = kwargs.pop("lmax", None), kwargs.pop("kmax", None)
         calc = EDSCalculation(molecule)
         psi4.core.print_out(f"\n  ==> EDS ({name}): Hybrid variational-perturbational decomposition <==\n\n")
-        result = calc.run(level=level, camm=camm, lmax=lmax)
+        result = calc.run(level=level, camm=camm, lmax=lmax, kmax=kmax)
         psi4.core.print_out("\n" + result.table() + "\n\n")
         wfn = calc.wfn["AB"]
         _store(result, wfn, level)

@@ -62,7 +62,9 @@ def camm_table(m, components=None):
     k = HARTREE2KCAL
     levels = [lv for lv in ("hf", "mp2", "scs-mp2") if lv in m]
     nL = len(m[levels[0]]["E_cum"])
-    out = ["CAMM multipole electrostatics, monomer basis (MCBS) [kcal/mol]",
+    b0 = m[levels[0]]
+    trunc = (f"terms up to R^-{b0['lmax'] + 1}, atomic moments up to rank {b0['kmax']}" if "kmax" in b0 else "")
+    out = [f"CAMM multipole electrostatics, monomer basis (MCBS) [kcal/mol]; {trunc}",
            f"{'':16s}" + "".join(f"{'R^-' + str(L + 1):>9s}" for L in range(nL)) + f"{'exact':>10s}{'penetr.':>10s}"]
     for lv in levels:
         b = m[lv]

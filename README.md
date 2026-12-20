@@ -29,7 +29,7 @@ the pages in [`edslib/docs/`](edslib/docs/mainpage.md) and the HTML documentatio
 conda create -n edslib -c conda-forge "psi4>=1.11" python=3.12
 conda activate edslib
 pip install "git+https://github.com/rgora/HVPT-EDS.git#subdirectory=edslib"
-edslib dimer.xyz --basis aug-cc-pvdz --scf-type df --camm
+edslib dimer.psi4mol --basis aug-cc-pvdz --scf-type df --camm     # Psi4 molecule block, -- between monomers
 ```
 
 The whole repository, edslib and the helper scripts, is distributed under the GNU LGPL version 3 or later
@@ -85,4 +85,4 @@ calculations.
 
 Contact [Robert W. Góra](mailto:robert.gora@pwr.edu.pl) with the GAMESS release,
 EDS patch revision and a minimal input when reporting an issue with EDS in GAMESS.
-Report edslib issues on GitHub with the edslib and Psi4 versions and a minimal xyz file.
+Report edslib issues on GitHub with the edslib and Psi4 versions and a minimal input.

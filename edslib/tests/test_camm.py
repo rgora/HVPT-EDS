@@ -9,7 +9,7 @@ import psi4
 import pytest
 
 import edslib
-from edslib.camm import MultipoleElectrostatics
+from edslib.camm import MultipoleElectrostatics, resolve_truncation
 from edslib.sites import all_indices, inverse_r_derivatives
 
 DATA = os.path.join(os.path.dirname(__file__), "data")
@@ -77,6 +77,36 @@ def test_scs_density_is_linear_in_the_scales(water):
     me.scs_scales = (6 / 5, 1 / 3)
     assert r11["scs-mp2"]["exact"] == pytest.approx(r["mp2"]["exact"], abs=1e-12)
     assert r11["scs-mp2"]["E_L"] == pytest.approx(r["mp2"]["E_L"], abs=1e-12)
+
+
+def test_resolve_truncation():
+    assert resolve_truncation() == (4, 4)                  # complete series up to R^-5
+    assert resolve_truncation(lmax=6) == (6, 6)            # complete series up to R^-7
+    assert resolve_truncation(kmax=4) == (8, 4)            # all interactions of moments up to hexadecapoles
+    assert resolve_truncation(lmax=6, kmax=4) == (6, 4)
+    with pytest.raises(ValueError):
+        resolve_truncation(lmax=9, kmax=4)
+    with pytest.raises(ValueError):
+        resolve_truncation(kmax=-1)
+
+
+def test_truncation_modes(water):
+    """Lower orders do not depend on the truncation; kmax alone = lmax 2 kmax with the same moments."""
+    me, r = water
+    saved = me.lmax, me.kmax
+    try:
+        out = {}
+        for key, (lmax, kmax) in {"R7": (6, 6), "k4": (8, 4), "k4l8": resolve_truncation(lmax=8, kmax=4)}.items():
+            me.lmax, me.kmax = lmax, kmax
+            out[key] = me.compute(("hf",))["hf"]
+    finally:
+        me.lmax, me.kmax = saved
+    assert np.allclose(out["R7"]["E_L"][:5], r["hf"]["E_L"], atol=1e-12)
+    assert np.allclose(out["k4"]["E_L"][:5], r["hf"]["E_L"], atol=1e-12)
+    assert out["k4"]["E_L"] == pytest.approx(out["k4l8"]["E_L"], abs=1e-14)
+    for o in out.values():
+        assert o["exact"] == pytest.approx(r["hf"]["exact"], abs=1e-12)
+        assert o["penetration"] == pytest.approx(o["exact"] - sum(o["E_L"]), abs=1e-14)
 
 
 def test_penetration_decays_with_distance():
