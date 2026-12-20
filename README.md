@@ -12,7 +12,7 @@ The repository serves two separate implementations:
 | What | integration of EDS into GAMESS (Fortran) | independent pure-Python implementation on Psi4 |
 | Source | patch from the author on request, for holders of a GAMESS licence; not in this repository | public, in [`edslib/`](edslib/README.md) |
 | Scope | HF and MP2 partition, many-body terms, environment models, SCS and RI | HF and MP2 dimer partition (RHF, UHF), SCS, RI, CAMM electrostatics and penetration |
-| Licence | GAMESS licence; helper scripts here: [GPL-2.0-or-later](LICENSE) | LGPL-3.0-or-later (`edslib/COPYING.LESSER`) |
+| Licence | GAMESS licence; helper scripts here: LGPL-3.0-or-later ([COPYING.LESSER](COPYING.LESSER)) | LGPL-3.0-or-later (`edslib/COPYING.LESSER`) |
 
 # EDS in GAMESS US
 
@@ -48,7 +48,7 @@ and NumPy. The [tutorial](docs/Tutorial.md) gives working commands and describes
 the limitations of the historical parser. The existing example inputs and logs
 illustrate the workflow; their old energies are not current-build references.
 
-The helper scripts are distributed under their existing [licence](LICENSE).
+The helper scripts are distributed under the GNU LGPL version 3 or later ([COPYING.LESSER](COPYING.LESSER)).
 Their licence does not grant rights to the separate GAMESS software.
 
 ## Finite-field properties
@@ -76,8 +76,8 @@ pip install "git+https://github.com/rgora/HVPT-EDS.git#subdirectory=edslib"
 edslib dimer.xyz --basis aug-cc-pvdz --scf-type df --camm
 ```
 
-edslib is distributed under the GNU LGPL version 3 or later (`edslib/COPYING.LESSER`); the helper scripts
-in the repository root keep their [licence](LICENSE).
+The whole repository, edslib and the helper scripts, is distributed under the GNU LGPL version 3 or later
+([COPYING.LESSER](COPYING.LESSER), [COPYING](COPYING)); the helper scripts were GPL-2.0-or-later before v1.0.1.
 
 # Support
 
