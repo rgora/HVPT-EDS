@@ -11,8 +11,9 @@ hydroperoxyl–water HO₂···H₂O (UHF), and parallel-displaced benzene (RHF
 Choose **Run all**. Reference mode is self-contained: geometries, numerical results
 and calculation code are embedded in the notebook. It does not retrieve external
 reference data or require Psi4. It regenerates Matplotlib figures and interactive 3Dmol.js
-structures. The HTML plots in sections 7–10 have **From / To** sliders for
-the x axis, with the original y scale retained. **Full range** resets the view.
+structures. The HTML plots in sections 7–11, 14 and 15 have **From / To** sliders for
+both axes. The x range applies to all panels; choose a panel to adjust its y range
+independently. **Full range** resets both axes in every panel.
 Static notebook viewers can display the same figures as PNG images.
 
 ## Comparisons
