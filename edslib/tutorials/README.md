@@ -28,7 +28,7 @@ For a local chemistry environment:
 conda create -n edslib-tutorial -c conda-forge python=3.12 psi4=1.11 pip
 conda activate edslib-tutorial
 pip install 'git+https://github.com/rgora/HVPT-EDS.git@v1.1.0#subdirectory=edslib'
-pip install jupyterlab matplotlib pandas
+pip install jupyterlab matplotlib pandas xyzrender==0.3.8
 jupyter lab
 ```
 
@@ -62,15 +62,19 @@ notebook and choose live mode. For another geometry, copy the worker, edit its
   numerical residuals are in `eds_sapt_reference.json`.
 
 The directly comparable quantities are ELST10 and unscaled direct DISP20.
-Grouped SAPT induction and dispersion contain additional terms; the notebook
-explains why they are not interchangeable with individual EDS components.
+The component bars show all seven terms of the SAPT0 equation, with separate
+dispersion and exchange-dispersion. Symbols follow the edslib theory definitions
+and Psi4 SAPT equations. The grouped SAPT induction used in sector comparisons
+contains response induction, exchange-induction and the higher-order HF correction;
+it is not interchangeable with EDS HF delocalisation.
 The scan does not calculate atmospheric populations, equilibrium constants or
 reaction rates. References for the HO₂ context and observed complex are in the notebook.
 
 ## Files and figures
 
 The notebook exports CSV/JSON tables and SVG/PDF/PNG figures into
-`eds-sapt-output/`. The public notebook includes executed output figures.
+`eds-sapt-output/`. The public notebook includes executed output figures. Molecular structures use
+xyzrender 0.3.8 from the exact scan coordinates, with XYZ/SVG/PDF/PNG exports.
 `eds_sapt_scan.py` is the complete electronic-structure worker. The notebook
 retrieves the small reference assets from an immutable Git commit if they are
 not available beside it, and verifies their checksums.
