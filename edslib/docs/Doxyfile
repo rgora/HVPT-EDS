@@ -1,7 +1,7 @@
 # Doxygen configuration for edslib (settings that differ from the defaults).
 # Build: cd docs && doxygen   (HTML in docs/html/index.html)
 PROJECT_NAME           = edslib
-PROJECT_NUMBER         = 1.0.0
+PROJECT_NUMBER         = 1.1.0
 PROJECT_BRIEF          = "Hybrid variational-perturbational interaction energy decomposition on top of Psi4"
 OUTPUT_DIRECTORY       = .
 INPUT                  = mainpage.md theory.md usage.md validation.md ../edslib
