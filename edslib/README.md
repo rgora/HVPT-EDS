@@ -75,9 +75,9 @@ read directly on GitHub, and the full HTML documentation with the API is at <htt
 
 ## Teaching tutorial
 
-[EDS and SAPT distance scans](tutorials/README.md): water dimer (RHF) and
-hydroperoxyl–water (UHF), with an executed Jupyter notebook, Matplotlib plots,
-reference data and optional live calculations. [Read online](https://rgora.github.io/HVPT-EDS/tutorials/eds-sapt/)
+[EDS and SAPT distance scans](tutorials/README.md): water dimer (RHF),
+hydroperoxyl–water (UHF) and benzene stacking (RHF), with an executed, self-contained
+Jupyter notebook, adjustable Matplotlib plots and response SAPT(DFT)/SCS-MP2 comparisons. [Read online](https://rgora.github.io/HVPT-EDS/tutorials/eds-sapt/)
 or [open in Colab](https://colab.research.google.com/github/rgora/HVPT-EDS/blob/main/edslib/tutorials/EDS_and_SAPT_distance_scans.ipynb).
 
 ## Validation
