@@ -65,10 +65,10 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y doxygen
           cd edslib/docs && doxygen Doxyfile
-      - name: Render the executed EDS/SAPT teaching notebook
+      - name: Preserve the previous teaching tutorial URL
         run: |
-          python -m pip install nbconvert beautifulsoup4
-          python edslib/tutorials/render_tutorial.py --output edslib/docs/html/tutorials/eds-sapt
+          mkdir -p edslib/docs/html/tutorials/eds-sapt
+          cp edslib/docs/tutorial-redirect.html edslib/docs/html/tutorials/eds-sapt/index.html
       - uses: actions/upload-artifact@v4
         with:
           name: html-docs
