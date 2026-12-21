@@ -1,28 +1,59 @@
-# EDS and SAPT distance scans
+# EDS, SCS-MP2 and response SAPT(DFT)
 
-An English Jupyter tutorial for the **water dimer (RHF)** and **hydroperoxyl–water,
-HO₂···H₂O (UHF)**, with Matplotlib figures, numerical checks and editable code.
+An English Jupyter tutorial with three inline structures: the water dimer (RHF),
+hydroperoxyl–water HO₂···H₂O (UHF), and parallel-displaced benzene (RHF).
 
-- [Read the rendered tutorial and explore the component slider](https://rgora.github.io/HVPT-EDS/tutorials/eds-sapt/).
-- [Open the notebook on GitHub](EDS_and_SAPT_distance_scans.ipynb).
+- [Read the tutorial and use the component/range sliders](https://rgora.github.io/HVPT-EDS/tutorials/eds-sapt/).
+- [Open the notebook](EDS_and_SAPT_distance_scans.ipynb).
 - [Open in Google Colab](https://colab.research.google.com/github/rgora/HVPT-EDS/blob/main/edslib/tutorials/EDS_and_SAPT_distance_scans.ipynb).
-- [Download the notebook, worker and data together](https://rgora.github.io/HVPT-EDS/tutorials/eds-sapt/eds-sapt-tutorial.zip).
+- [Download the notebook, code and calculation records](https://rgora.github.io/HVPT-EDS/tutorials/eds-sapt/eds-sapt-tutorial.zip).
 
-Choose **Run all**. The default `reference` mode regenerates the figures from
-18 calculated geometries without installing Psi4. It checks the asset hashes,
-input settings, decomposition sums and agreement of the directly comparable
-EDS/SAPT terms. No synthetic energies are substituted for calculations.
+Choose **Run all**. Reference mode is self-contained: geometries, numerical results
+and calculation code are embedded in the notebook. It does not retrieve external
+reference data or require Psi4. It regenerates Matplotlib figures and xyzrender
+Paton structures. The HTML plots in sections 7–10 have **From / To** sliders for
+the x axis, with the original y scale retained. **Full range** resets the view.
+Static notebook viewers can display the same figures as PNG images.
 
-## Recompute
+## Comparisons
 
-Change `MODE = "live"` in the first code cell. The notebook uses the Python named
-by `CHEMISTRY_PYTHON`, or its own Python if Psi4 1.11 and edslib 1.1.0 are available.
-In Linux x86-64 Colab it can install a separate chemistry environment using the
-provided package lock. The notebook kernel is kept unchanged; the worker runs
-in that environment as a subprocess. The first live Colab run downloads native
-packages and needs more time and disk space than reference mode.
+The component bars pair five corresponding sectors:
 
-For a local chemistry environment:
+| EDS | SAPT0 |
+|---|---|
+| First-order electrostatics | First-order electrostatics |
+| Heitler–London exchange | First-order exchange |
+| HF delocalisation | Induction + exchange-induction + higher-order HF correction |
+| Direct dispersion | Direct dispersion |
+| Exchange–delocalisation residual | Exchange-dispersion |
+
+The relaxed MP2 electrostatic correlation correction is omitted only in these
+bars, since SAPT0 has no intramonomer correlation. Its value is reported; adding
+it to the displayed EDS sectors recovers CP-MP2. Full EDS totals and the MP2
+correction plots retain it. Sector correspondence does not imply identical
+partitions: in particular the EDS exchange–delocalisation residual contains more
+than isolated exchange-dispersion.
+
+Water and benzene also have SAPT(DFT)/PBE0 scans. They use **coupled FDDS/CPKS
+dispersion**, not the uncoupled dispersion as the comparator for SCS-MP2.
+The electrostatic comparison retains EDS first-order electrostatics plus its
+relaxed MP2 correction. GRAC shifts are estimated separately for each isolated
+monomer from its PBE0 vertical Delta-SCF ionisation potential plus neutral HOMO
+energy. The grid is 99 radial × 590 spherical points. Psi4 1.11 supports
+SAPT(DFT) only for closed-shell singlet fragments, so HO₂···H₂O uses SAPT0.
+
+Benzene is S22 complex 11. Its CCSD(T)/CBS S22B reference is shown only at the
+published geometry, with the source citation in the notebook. This is a check
+of the actual MP2/SCS errors, not an assumption that scaling always helps.
+The finite aug-cc-pVDZ basis contributes to errors against the CBS reference.
+
+## Live calculations
+
+Set `MODE = "live"`. This recomputes the scans and is substantially more expensive
+than displaying the reference results. The embedded workers are written to
+`.edslib-tutorial` only when needed. The notebook uses `CHEMISTRY_PYTHON`, an
+existing Psi4 1.11 / edslib 1.1.0 environment, or a separate micromamba environment
+in Linux x86-64 Colab. The notebook kernel is kept unchanged.
 
 ```bash
 conda create -n edslib-tutorial -c conda-forge python=3.12 psi4=1.11 pip
@@ -32,66 +63,32 @@ pip install jupyterlab matplotlib pandas xyzrender==0.3.8
 jupyter lab
 ```
 
-The exact Linux environment used for the shipped calculations is recorded in
-`conda-linux-64.lock` (explicit conda URLs and MD5 values). It can be installed
-with `micromamba create -p /path/to/environment --file conda-linux-64.lock`;
-install edslib from the pinned tag afterwards. The Python worker needs Psi4,
-edslib and NumPy, not a running Jupyter server.
+Water and HO₂ use jun-cc-pVDZ; benzene uses aug-cc-pVDZ. Fitting bases are
+aug-cc-pVDZ-JKFIT for SCF/electrostatics and aug-cc-pVDZ-RI for MP2/SAPT dispersion.
+All electrons are correlated. The monomers remain rigid: R is the O···O distance
+for water/HO₂ and the interplane distance for benzene, with fixed lateral offset.
+The hydroperoxyl example is an idealised single hydrogen bond, not the measured
+cyclic minimum. No scan is an optimisation, equilibrium constant or reaction rate.
 
-```bash
-python -c 'import json,eds_sapt_scan; print(json.dumps(eds_sapt_scan.DEFAULT_SETTINGS))' > settings.json
-python eds_sapt_scan.py settings.json results.json --threads 4 --memory-gb 4
-```
+## Files and outputs
 
-An interrupted scan resumes from the output JSON only if both its settings and
-worker checksum match. Edit the basis, distance grid or SCS weights in the
-notebook and choose live mode. For another geometry, copy the worker, edit its
-`geometry` function and set `CUSTOM_WORKER` to that file.
+The separate `*_scan.py` and `*_reference.json` files provide readable copies of
+the calculation sources and records embedded in the notebook. Records include
+settings, software versions, source energies, GRAC shifts, spin diagnostics and
+energy-sum residuals. `conda-linux-64.lock` records the Linux chemistry packages.
+`zoom_plot.py` supplies the notebook's self-contained SVG range controls.
 
-## Models and provenance
+Outputs go to `eds-sapt-output`: CSV/JSON tables, XYZ coordinates and SVG/PDF/PNG
+figures. The geometry annotations do not treat intermolecular O···O separations
+as covalent bonds. `make_thumbnail.py` regenerates the teaching-card image.
 
-- 9 rigid O···O distances per complex: 2.4, 2.6, 2.8, 3.0, 3.2, 3.5, 4.0, 4.8 and 6.0 Å.
-- jun-cc-pVDZ orbital basis; aug-cc-pVDZ-JKFIT for SCF/electrostatics and
-  aug-cc-pVDZ-RI for MP2/SAPT dispersion; all electrons correlated.
-- HF, MP2 and standard SCS-MP2 EDS, compared with SAPT0 at the same nuclear geometry.
-- Psi4 1.11, edslib 1.1.0; 4 threads and 4 GB assigned to the reference worker on WCSS.
-- Water geometry from the edslib validation example. The HO₂ geometry is an
-  explicitly defined single-hydrogen-bond model, **not** the experimentally
-  assigned cyclic complex or an optimised structure.
-- All energy components, geometries, software versions, spin diagnostics and
-  numerical residuals are in `eds_sapt_reference.json`.
-
-The directly comparable quantities are ELST10 and unscaled direct DISP20.
-The component bars show all seven terms of the SAPT0 equation, with separate
-dispersion and exchange-dispersion. Symbols follow the edslib theory definitions
-and Psi4 SAPT equations. The grouped SAPT induction used in sector comparisons
-contains response induction, exchange-induction and the higher-order HF correction;
-it is not interchangeable with EDS HF delocalisation.
-The scan does not calculate atmospheric populations, equilibrium constants or
-reaction rates. References for the HO₂ context and observed complex are in the notebook.
-
-## Files and figures
-
-The notebook exports CSV/JSON tables and SVG/PDF/PNG figures into
-`eds-sapt-output/`. The public notebook includes executed output figures. Molecular structures use
-xyzrender 0.3.8 with its Paton preset, from the exact scan coordinates, with
-XYZ/SVG/PDF/PNG exports. The O···O separation is written in the caption, not
-as a covalent-bond annotation.
-`eds_sapt_scan.py` is the complete electronic-structure worker. The notebook
-retrieves the small reference assets from an immutable Git commit if they are
-not available beside it, and verifies their checksums.
-
-`make_thumbnail.py` regenerates the teaching-card image from the same reference data.
-
-`render_tutorial.py` converts the executed notebook into HTML and adds a
-browser-side component inspector using the calculated data. Rendering does not
-run quantum-chemistry calculations:
+To render the executed notebook:
 
 ```bash
 pip install nbconvert beautifulsoup4
 python render_tutorial.py --output site
 ```
 
-The project documentation workflow publishes this site under
-`/HVPT-EDS/tutorials/eds-sapt/`. This tutorial, worker and reference data follow
-the repository's LGPL-3.0-or-later licence.
+The documentation workflow publishes it under `/HVPT-EDS/tutorials/eds-sapt/`.
+The tutorial, source code and reference records follow the repository's
+LGPL-3.0-or-later licence; the S22 source and reference are attributed in the lesson.

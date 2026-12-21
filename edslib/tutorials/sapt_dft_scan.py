@@ -37,19 +37,22 @@ def run(settings, output, threads=4, memory_gb=4):
         mol = psi4.geometry(scan.geometry('water_dimer', 3.0)).extract_subsets(fragment)
         energy, wfn = psi4.energy('pbe0', molecule=mol, return_wfn=True)
         homo = float(wfn.epsilon_a().np[wfn.nalpha()-1])
+        neutral_electrons = wfn.nalpha()+wfn.nbeta()
         del wfn
         reset('uhf')
         # Construct a new fragment explicitly: changing only the total charge
         # of an extracted fragment can be reset by Psi4's fragment metadata.
         fragment_text = scan.geometry('water_dimer', 3.0).split('--')[fragment-1]
         atom_lines = [line for line in fragment_text.splitlines()
-                      if len(line.split()) == 4 and line.split()[0] in ('H', 'O')]
+                      if len(line.split()) == 4]
         mol = psi4.geometry('1 2\n'+'\n'.join(atom_lines)+
                             '\nunits angstrom\nsymmetry c1\nno_com\nno_reorient')
-        cation = psi4.energy('pbe0', molecule=mol)
+        cation, cation_wfn = psi4.energy('pbe0', molecule=mol, return_wfn=True)
+        assert cation_wfn.nalpha()+cation_wfn.nbeta() == neutral_electrons-1
+        del cation_wfn
         ip = float(cation-energy)
         shift = ip+homo
-        assert np.isfinite(shift) and shift > 0
+        assert np.isfinite(shift) and 0 < shift < 1 and 0 < ip < 2
         monomers.append({'fragment': fragment, 'neutral_energy': float(energy),
                          'cation_energy': float(cation), 'homo': homo,
                          'vertical_ip_delta_scf': ip, 'grac_shift': shift})
