@@ -73,6 +73,13 @@ More in `examples/` and in the documentation: the pages in [`docs/`](docs/mainpa
 read directly on GitHub, and the full HTML documentation with the API is at <https://rgora.github.io/HVPT-EDS/>
 (locally: `cd docs && doxygen`, then open `docs/html/index.html`).
 
+## Teaching tutorial
+
+[EDS and SAPT distance scans](tutorials/README.md): water dimer (RHF) and
+hydroperoxyl–water (UHF), with an executed Jupyter notebook, Matplotlib plots,
+reference data and optional live calculations. [Read online](https://rgora.github.io/HVPT-EDS/tutorials/eds-sapt/)
+or [open in Colab](https://colab.research.google.com/github/rgora/HVPT-EDS/blob/main/edslib/tutorials/EDS_and_SAPT_distance_scans.ipynb).
+
 ## Validation
 
 With exact integrals all HF and MP2-level components (SCS) agree with GAMESS EDS within 1e-8 Eh for the
