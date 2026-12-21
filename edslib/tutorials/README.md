@@ -74,7 +74,9 @@ reaction rates. References for the HO₂ context and observed complex are in the
 
 The notebook exports CSV/JSON tables and SVG/PDF/PNG figures into
 `eds-sapt-output/`. The public notebook includes executed output figures. Molecular structures use
-xyzrender 0.3.8 from the exact scan coordinates, with XYZ/SVG/PDF/PNG exports.
+xyzrender 0.3.8 with its Paton preset, from the exact scan coordinates, with
+XYZ/SVG/PDF/PNG exports. The O···O separation is written in the caption, not
+as a covalent-bond annotation.
 `eds_sapt_scan.py` is the complete electronic-structure worker. The notebook
 retrieves the small reference assets from an immutable Git commit if they are
 not available beside it, and verifies their checksums.
