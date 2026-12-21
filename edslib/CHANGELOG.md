@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-21)
 
 Input and output in the style of Psi4 SAPT. The 1.0 input routes are removed (1.0.0 was the first public
 release); results are unchanged.
