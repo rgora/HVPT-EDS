@@ -10,8 +10,8 @@ hydroperoxyl–water HO₂···H₂O (UHF), and parallel-displaced benzene (RHF
 
 Choose **Run all**. Reference mode is self-contained: geometries, numerical results
 and calculation code are embedded in the notebook. It does not retrieve external
-reference data or require Psi4. It regenerates Matplotlib figures and xyzrender
-Paton structures. The HTML plots in sections 7–10 have **From / To** sliders for
+reference data or require Psi4. It regenerates Matplotlib figures and interactive 3Dmol.js
+structures. The HTML plots in sections 7–10 have **From / To** sliders for
 the x axis, with the original y scale retained. **Full range** resets the view.
 Static notebook viewers can display the same figures as PNG images.
 
@@ -59,7 +59,7 @@ in Linux x86-64 Colab. The notebook kernel is kept unchanged.
 conda create -n edslib-tutorial -c conda-forge python=3.12 psi4=1.11 pip
 conda activate edslib-tutorial
 pip install 'git+https://github.com/rgora/HVPT-EDS.git@v1.1.0#subdirectory=edslib'
-pip install jupyterlab matplotlib pandas xyzrender==0.3.8
+pip install jupyterlab matplotlib pandas
 jupyter lab
 ```
 
@@ -92,3 +92,8 @@ python render_tutorial.py --output site
 The documentation workflow publishes it under `/HVPT-EDS/tutorials/eds-sapt/`.
 The tutorial, source code and reference records follow the repository's
 LGPL-3.0-or-later licence; the S22 source and reference are attributed in the lesson.
+
+Section 2 embeds the calculation coordinates in three interactive 3Dmol.js viewers,
+with rotation, zoom, reset and XYZ download. The pinned viewer library is loaded
+from a CDN; WebGL is required. GitHub may suppress interactive notebook output,
+so use the published HTML tutorial or execute the notebook in Jupyter/Colab.
