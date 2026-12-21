@@ -37,10 +37,9 @@ The whole repository, edslib and the helper scripts, is distributed under the GN
 
 ## EDS and SAPT tutorial
 
-[Work through water, HO₂–water and benzene-stacking scans](edslib/tutorials/README.md),
-with an executed Jupyter notebook, Matplotlib figures, numerical checks and a
-[Google Colab option](https://colab.research.google.com/github/rgora/HVPT-EDS/blob/main/edslib/tutorials/EDS_and_SAPT_distance_scans.ipynb).
-The [rendered lesson](https://rgora.github.io/HVPT-EDS/tutorials/eds-sapt/) includes component and x-range controls, plus SCS-MP2 comparisons with response SAPT(DFT).
+The teaching notebook is maintained in [rgora/eds-sapt](https://github.com/rgora/eds-sapt).
+[Read the interactive tutorial](https://rgora.github.io/eds-sapt/) or
+[open it in Google Colab](https://colab.research.google.com/github/rgora/eds-sapt/blob/main/EDS_and_SAPT_distance_scans.ipynb).
 
 # EDS in GAMESS US
 
