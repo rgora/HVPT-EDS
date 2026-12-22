@@ -37,7 +37,7 @@ from .result import EDSResult                                 # noqa: E402
 from .sites import DistributedMultipoles, Sites               # noqa: E402
 from .camm import MultipoleElectrostatics                     # noqa: E402
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 
 _register()
 __all__ = ["Dimer", "Fragment", "read_geometry", "EDSCalculation", "run", "EDSResult", "DistributedMultipoles",

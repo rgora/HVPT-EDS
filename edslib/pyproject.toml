@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "edslib"
-version = "1.1.0"
+version = "1.1.1"
 description = "Hybrid variational-perturbational interaction energy decomposition (EDS) with SCS and RI on top of Psi4"
 readme = "README.md"
 requires-python = ">=3.10"

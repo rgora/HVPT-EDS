@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.1 (unreleased)
+
+* Fix: `MP2_TYPE CONV` crashed (segmentation fault) from 182 basis functions on. The exact three-index factors
+  came from `numpy.linalg.eigh` of the full n² × n² integral matrix, whose LAPACK workspace (1 + 6N + 2N²,
+  N = n²) overflows 32-bit integers. They now come from a pivoted Cholesky decomposition of that matrix
+  (threshold 1e-12), which needs no LAPACK workspace and costs O(n² M²) instead of O(n⁶); results are unchanged
+  (water dimer aug-cc-pVDZ: 2e-13 Eh; aug-cc-pVTZ, 184 functions: GAMESS EDS within 8e-9 Eh).
+* A clear `MemoryError` when the integral matrix (8 n⁴ bytes) does not fit in the memory given to Psi4.
+
 ## 1.1.0 (2026-12-21)
 
 Input and output in the style of Psi4 SAPT. The 1.0 input routes are removed (1.0.0 was the first public
