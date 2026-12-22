@@ -151,6 +151,21 @@ selects its versioned installation. `--env /absolute/path/to/env.sh` can select
 another configured environment. Keep personal allocation/account settings in
 your private qjob configuration.
 
+The filename extension selects how `Edslib` runs the input: `.psi4mol` invokes
+the edslib CLI, while `.py` runs a Python script. For example, submit the script
+from the previous section with:
+
+```bash
+Edslib -v 1.1.0 -c 4 -m 8 -t 1 -s local:8g ho2_water.py
+```
+
+Keep `ho2_water.psi4mol` in the same directory: the script reads it there.
+With `.py`, `--args` passes arguments to your script; with `.psi4mol`, it passes
+edslib CLI options. qjob sets Psi4 threads and memory from the allocation,
+overriding the resource settings in the example script. The Python script
+chooses its output filenames; its printed table goes into qjob's
+`ho2_water-<jobid>.log`.
+
 ## Benzene stacking: MP2 and SCS from one job
 
 [benzene_pd.psi4mol](https://github.com/rgora/edslib/blob/main/edslib/examples/benzene_pd.psi4mol) is the parallel-displaced
