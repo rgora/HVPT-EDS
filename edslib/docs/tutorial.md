@@ -4,7 +4,7 @@ Run a water dimer directly, submit a calculation to Slurm, and read the MP2 and
 SCS-MP2 interaction energies of a benzene stack. The inputs are ordinary Psi4
 molecule blocks; no Python script or Jupyter notebook is required.
 
-## Install edslib and copy the inputs
+## Install edslib and prepare the inputs
 
 Use an existing Psi4/edslib installation, or create one:
 
@@ -15,9 +15,11 @@ python -m pip install 'git+https://github.com/rgora/edslib.git@v1.1.0#subdirecto
 git clone https://github.com/rgora/edslib.git edslib-source
 mkdir edslib-example
 cd edslib-example
-cp ../edslib-source/edslib/examples/{water,ho2_water,benzene_pd}.psi4mol .
 edslib --help
 ```
+
+Copy the molecule blocks below into files with the indicated names. The copy
+button in each code block copies the complete input.
 
 [water.psi4mol](https://github.com/rgora/edslib/blob/main/edslib/examples/water.psi4mol) contains two neutral singlets. Each
 fragment starts with its charge and multiplicity (`0 1`); `--` separates the
@@ -25,6 +27,25 @@ fragments. Coordinates are in ångström. Keep atom order and fragment definitio
 consistent when changing the geometry.
 
 ## Run the water dimer directly
+
+Save as `water.psi4mol`:
+
+```text
+# water dimer (Angstrom)
+0 1
+O     0.1316968225   -0.0350975100   -0.0001441987
+H     1.0872348658    0.1020705618   -0.0000402920
+H    -0.2399098472    0.8479059355    0.0000086295
+--
+0 1
+O     3.0160306958    0.1235572426    0.0001033225
+H     3.3642874604   -0.3485690120    0.7598724371
+H     3.3643840407   -0.3482833035   -0.7597998988
+units angstrom
+symmetry c1
+no_reorient
+no_com
+```
 
 On a workstation, or inside a compute allocation:
 
@@ -90,6 +111,25 @@ geometry from the distance-scan lesson, with O···O = 3.0 Å. HO₂ is a neutr
 (`0 2`) and water a neutral singlet (`0 1`); edslib therefore selects UHF.
 This is a fixed approach geometry, not an optimised atmospheric complex.
 
+Save as `ho2_water.psi4mol`:
+
+```text
+# Idealised HO2...H2O hydrogen bond; O...O R = 3.0 angstrom
+0 2
+O 0.000000000000 0.000000000000 0.000000000000
+O -1.330000000000 0.000000000000 0.000000000000
+H 0.234664238732 0.941186854488 0.000000000000
+--
+0 1
+O 0.725765686799 2.910887178828 0.000000000000
+H 0.867535396566 3.479494427714 0.756848059988
+H 0.867535396566 3.479494427714 -0.756848059988
+units angstrom
+symmetry c1
+no_com
+no_reorient
+```
+
 ```bash
 Edslib -v 1.1.0 -c 4 -m 8 -t 1 -s local:8g \
   --args '--basis aug-cc-pvdz --level mp2 --json ho2_water.json' \
@@ -106,8 +146,47 @@ queue, inspect `sacct -j JOBID --format=JobID,State,ExitCode` and the calculatio
 ## Benzene stacking: MP2 and SCS from one job
 
 [benzene_pd.psi4mol](https://github.com/rgora/edslib/blob/main/edslib/examples/benzene_pd.psi4mol) is the parallel-displaced
-benzene dimer, S22 complex 11. Its interplane separation is 3.360813 Å. Submit it
-with the same orbital basis as the [distance-scan lesson](https://rgora.github.io/eds-sapt_nb/):
+benzene dimer, S22 complex 11. Its interplane separation is 3.360813 Å.
+
+Save as `benzene_pd.psi4mol`:
+
+```text
+# Parallel-displaced benzene: S22 complex 11; interplane R = 3.360813 angstrom
+0 1
+C -1.047825200000 -1.421673600000 0.000000000000
+C -1.454503400000 -0.855445900000 1.206204800000
+C -1.454503400000 -0.855445900000 -1.206204800000
+C -2.266797000000 0.277161000000 1.206953900000
+C -2.671478100000 0.845021100000 0.000000000000
+C -2.266797000000 0.277161000000 -1.206953900000
+H -1.133853400000 -1.292059300000 -2.142315000000
+H -2.582494300000 0.716306600000 -2.143797700000
+H -3.303042200000 1.723270000000 0.000000000000
+H -2.582494300000 0.716306600000 2.143797700000
+H -1.133853400000 -1.292059300000 2.142315000000
+H -0.406025300000 -2.291904900000 0.000000000000
+--
+0 1
+C 1.047825200000 1.421673600000 -0.000000000000
+C 1.454503400000 0.855445900000 -1.206204800000
+C 1.454503400000 0.855445900000 1.206204800000
+C 2.266797000000 -0.277161000000 -1.206953900000
+C 2.671478100000 -0.845021100000 -0.000000000000
+C 2.266797000000 -0.277161000000 1.206953900000
+H 0.406025300000 2.291904900000 -0.000000000000
+H 1.133853400000 1.292059300000 2.142315000000
+H 2.582494300000 -0.716306600000 2.143797700000
+H 3.303042200000 -1.723270000000 -0.000000000000
+H 2.582494300000 -0.716306600000 -2.143797700000
+H 1.133853400000 1.292059300000 -2.142315000000
+units angstrom
+symmetry c1
+no_com
+no_reorient
+```
+
+Submit it with the same orbital basis as the
+[distance-scan lesson](https://rgora.github.io/eds-sapt_nb/):
 
 ```bash
 Edslib -v 1.1.0 -c 4 -m 8 -t 1 -s local:8g \
