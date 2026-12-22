@@ -30,7 +30,7 @@ energy are available for closed-shell monomers (monomer basis, from HF, relaxed 
 conda env create -f environment.yml      # Psi4 >= 1.11 from conda-forge
 conda activate edslib
 pip install .                            # in edslib/, or without a clone:
-# pip install "git+https://github.com/rgora/HVPT-EDS.git#subdirectory=edslib"
+# pip install "git+https://github.com/rgora/edslib.git#subdirectory=edslib"
 pytest -m "not slow" tests               # about 1 min
 ```
 
@@ -70,7 +70,7 @@ edslib dimer.psi4mol --basis aug-cc-pvdz --scf-type df --threads 4 --memory "8 G
 one by one (see `docs/usage.md`).
 
 More in `examples/` and in the documentation: the pages in [`docs/`](docs/mainpage.md) (theory, usage, validation)
-read directly on GitHub, and the full HTML documentation with the API is at <https://rgora.github.io/HVPT-EDS/>
+read directly on GitHub, and the full HTML documentation with the API is at <https://rgora.github.io/edslib/>
 (locally: `cd docs && doxygen`, then open `docs/html/index.html`).
 
 ## Teaching tutorial
