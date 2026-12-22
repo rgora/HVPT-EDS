@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.1 (unreleased)
+## 1.1.1 (2026-12-22)
 
 * Fix: `MP2_TYPE CONV` crashed (segmentation fault) from 182 basis functions on. The exact three-index factors
   came from `numpy.linalg.eigh` of the full n² × n² integral matrix, whose LAPACK workspace (1 + 6N + 2N²,

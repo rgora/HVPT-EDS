@@ -11,7 +11,7 @@ Use an existing Psi4/edslib installation, or create one:
 ```bash
 conda create -n edslib -c conda-forge python=3.12 'psi4>=1.11' pip
 conda activate edslib
-python -m pip install 'git+https://github.com/rgora/edslib.git@v1.1.0#subdirectory=edslib'
+python -m pip install 'git+https://github.com/rgora/edslib.git@v1.1.1#subdirectory=edslib'
 git clone https://github.com/rgora/edslib.git edslib-source
 mkdir edslib-example
 cd edslib-example
@@ -66,7 +66,7 @@ Check that the command finishes successfully. Read `DE(HF)`, `DE(MP2)` and
 geometries. These are electronic energies, without deformation, zero-point or
 thermal corrections. JSON components are in hartree; the printed table also
 contains kcal/mol. The [usage guide](usage.md) lists the component keys and
-additional options. With the supplied geometry and edslib 1.1.0 / Psi4 1.11,
+additional options. With the supplied geometry and edslib 1.1.1 / Psi4 1.11,
 the command gives −3.5336, −4.3639 and −3.9069 kcal/mol, respectively.
 
 ## Calculate HO₂···H₂O from a Python script
@@ -146,7 +146,7 @@ Download the wrappers with `git clone https://github.com/rgora/qjob.git`, then
 follow the [installation instructions](https://github.com/rgora/qjob#install)
 and [edslib adapter guide](https://github.com/rgora/qjob/blob/main/README-EDSLIB.md).
 On a managed cluster, use the installed `Edslib` command and site configuration.
-The edslib environment must be available on the compute nodes; `-v 1.1.0`
+The edslib environment must be available on the compute nodes; `-v 1.1.1`
 selects its versioned installation. `--env /absolute/path/to/env.sh` can select
 another configured environment. Keep personal allocation/account settings in
 your private qjob configuration.
@@ -156,7 +156,7 @@ the edslib CLI, while `.py` runs a Python script. For example, submit the script
 from the previous section with:
 
 ```bash
-Edslib -v 1.1.0 -c 4 -m 8 -t 1 -s local:8g ho2_water.py
+Edslib -v 1.1.1 -c 4 -m 8 -t 1 -s local:8g ho2_water.py
 ```
 
 Keep `ho2_water.psi4mol` in the same directory: the script reads it there.
@@ -211,7 +211,7 @@ no_reorient
 Preview a Slurm script without submitting it:
 
 ```bash
-Edslib --debug -v 1.1.0 -c 4 -m 8 -t 1 -s local:8g \
+Edslib --debug -v 1.1.1 -c 4 -m 8 -t 1 -s local:8g \
   --args '--basis aug-cc-pvdz --scf-type df --mp2-type df --level scs-mp2 --json benzene_pd.json' \
   benzene_pd.psi4mol > benzene-job.sh
 ```
@@ -229,7 +229,7 @@ Submit it with the same orbital basis as the
 [distance-scan lesson](https://rgora.github.io/eds-sapt_nb/):
 
 ```bash
-Edslib -v 1.1.0 -c 4 -m 8 -t 1 -s local:8g \
+Edslib -v 1.1.1 -c 4 -m 8 -t 1 -s local:8g \
   --args '--basis aug-cc-pvdz --scf-type df --mp2-type df --level scs-mp2 --json benzene_pd.json' \
   benzene_pd.psi4mol
 squeue -u "$USER"
