@@ -37,9 +37,9 @@ The whole repository, edslib and the helper scripts, is distributed under the GN
 
 ## EDS and SAPT tutorial
 
-The teaching notebook is maintained in [rgora/eds-sapt](https://github.com/rgora/eds-sapt).
-[Read the interactive tutorial](https://rgora.github.io/eds-sapt/) or
-[open it in Google Colab](https://colab.research.google.com/github/rgora/eds-sapt/blob/main/EDS_and_SAPT_distance_scans.ipynb).
+The teaching notebook is maintained in [rgora/eds-sapt](https://github.com/rgora/eds-sapt_nb).
+[Read the interactive tutorial](https://rgora.github.io/eds-sapt_nb/) or
+[open it in Google Colab](https://colab.research.google.com/github/rgora/eds-sapt_nb/blob/main/EDS_and_SAPT_distance_scans.ipynb).
 
 # EDS in GAMESS US
 

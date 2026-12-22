@@ -75,10 +75,10 @@ read directly on GitHub, and the full HTML documentation with the API is at <htt
 
 ## Teaching tutorial
 
-[EDS and SAPT distance scans](https://rgora.github.io/eds-sapt/) covers water,
+[EDS and SAPT distance scans](https://rgora.github.io/eds-sapt_nb/) covers water,
 HO₂–water and benzene stacking, including response SAPT(DFT) and SCS-MP2.
 The notebook, reference data and interactive figures are maintained in the
-separate [rgora/eds-sapt repository](https://github.com/rgora/eds-sapt).
+separate [rgora/eds-sapt repository](https://github.com/rgora/eds-sapt_nb).
 
 ## Validation
 
