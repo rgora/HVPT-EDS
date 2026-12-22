@@ -7,8 +7,8 @@
                     parallel, kept in core when they fit in the memory given and on disk otherwise;
                     MO transformations are metric-contracted (J^-1/2) and written to disk (mo_core=False)
                     or kept in memory (mo_core=True), and are read back in blocks;
-  * ints='exact' -- factors from the eigendecomposition of the full AO integral matrix (validation on
-                    small systems only, n <= ~150 basis functions).
+  * ints='exact' -- factors from the pivoted Cholesky decomposition of the full AO integral matrix
+                    (threshold 1e-12; the matrix, 8 n^4 bytes, must fit in the memory given to Psi4).
 """
 import itertools
 
@@ -18,12 +18,43 @@ import psi4
 _counter = itertools.count()
 
 
-def ao_factor_exact(basis, tol=1e-13):
-    eri = np.asarray(psi4.core.MintsHelper(basis).ao_eri())
-    n = eri.shape[0]
-    w, U = np.linalg.eigh(eri.reshape(n * n, n * n))
-    keep = w > tol
-    return np.ascontiguousarray((U[:, keep] * np.sqrt(w[keep])).T.reshape(-1, n, n))
+def pivoted_cholesky(V, tol=1e-12):
+    """Rows L (M, N) of the pivoted Cholesky factor of a symmetric positive semidefinite V, V ~ L^T L.
+
+    The decomposition stops when the largest remaining diagonal element is <= tol, which bounds every
+    element of the error V - L^T L by tol.  Cost O(N M^2), memory O(N M); no LAPACK workspace."""
+    N = V.shape[0]
+    d = np.array(V.diagonal(), dtype=float)
+    L = np.empty((min(N, 256), N))
+    k = 0
+    while k < N:
+        p = int(np.argmax(d))
+        if d[p] <= tol:
+            break
+        if k == L.shape[0]:
+            L = np.concatenate([L, np.empty((min(N, 2 * k) - k, N))])
+        col = V[p] - L[:k, p] @ L[:k] if k else np.array(V[p], dtype=float)
+        col /= np.sqrt(d[p])
+        L[k] = col
+        d -= col * col
+        d[p] = 0.0
+        k += 1
+    return L[:k].copy()
+
+
+def ao_factor_exact(basis, tol=1e-12):
+    """Exact three-index factors B[Q, m, n] of the AO integrals, (mn|rs) = sum_Q B[Q,m,n] B[Q,r,s] to tol.
+
+    The full integral matrix (n^2 x n^2) is decomposed by pivoted Cholesky."""
+    n = basis.nbf()
+    need = 8 * n ** 4
+    have = psi4.get_memory()
+    if need > have:
+        raise MemoryError(f"MP2_TYPE CONV needs the full AO integral matrix, {need / 2 ** 30:.1f} GiB for {n} "
+                          f"basis functions, more than the memory given to Psi4 ({have / 2 ** 30:.1f} GiB); "
+                          "use MP2_TYPE DF or more memory")
+    eri = np.asarray(psi4.core.MintsHelper(basis).ao_eri()).reshape(n * n, n * n)
+    return pivoted_cholesky(eri, tol).reshape(-1, n, n)
 
 
 def mo_factor(Bao, C1, C2, block=2 ** 26):

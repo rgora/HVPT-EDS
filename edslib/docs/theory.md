@@ -67,7 +67,8 @@ Density fitting (RI)
 
 `SCF_TYPE DF` uses density fitting in the SCF (Psi4, `<basis>-jkfit`). `MP2_TYPE DF` uses three-index
 factors with the `<basis>-ri` auxiliary basis (option `DF_BASIS_MP2`) for E(DS,20) and all MP2-level terms;
-`MP2_TYPE CONV` uses exact four-index integrals (small systems). The factors are built by psi4 DFHelper,
+`MP2_TYPE CONV` uses exact four-index integrals (small systems): the full AO integral matrix, which needs
+8 n⁴ bytes of memory for n basis functions, is factorised by pivoted Cholesky decomposition to 1e-12. The DF factors are built by psi4 DFHelper,
 kept in core when they fit and on disk otherwise; (ia|jb) is never stored whole.
 
 Multipole electrostatics and penetration
