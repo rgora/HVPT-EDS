@@ -1,5 +1,8 @@
 # Tutorial: a water-dimer calculation
 
+For the independent Psi4 implementation, see the
+[edslib command-line and qjob tutorial](../edslib/docs/tutorial.md).
+
 This tutorial uses the public helpers to prepare an input and export EDS tables.
 Running the calculation requires GAMESS compiled with the EDS integration;
 `RUNTYP=EDS` is not supplied by an unmodified GAMESS installation. See
