@@ -35,6 +35,11 @@ edslib dimer.psi4mol --basis aug-cc-pvdz --scf-type df --camm     # Psi4 molecul
 The whole repository, edslib and the helper scripts, is distributed under the GNU LGPL version 3 or later
 ([COPYING.LESSER](COPYING.LESSER), [COPYING](COPYING)); the helper scripts were GPL-2.0-or-later before v1.0.1.
 
+## Command-line and queue tutorial
+
+[Run edslib for water and submit jobs with qjob](edslib/docs/tutorial.md),
+including an MP2/SCS-MP2 benzene-stacking example.
+
 ## EDS and SAPT tutorial
 
 The teaching notebook is maintained in [rgora/eds-sapt_nb](https://github.com/rgora/eds-sapt_nb).

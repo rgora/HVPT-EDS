@@ -73,6 +73,11 @@ More in `examples/` and in the documentation: the pages in [`docs/`](docs/mainpa
 read directly on GitHub, and the full HTML documentation with the API is at <https://rgora.github.io/edslib/>
 (locally: `cd docs && doxygen`, then open `docs/html/index.html`).
 
+## Command-line tutorial
+
+[Water dimer, qjob submission and SCS-MP2 stacking](docs/tutorial.md) gives complete
+commands and geometry files for the `edslib` CLI and qjob's `Edslib` wrapper.
+
 ## Teaching tutorial
 
 [EDS and SAPT distance scans](https://rgora.github.io/eds-sapt_nb/) covers water,

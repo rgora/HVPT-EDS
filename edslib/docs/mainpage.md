@@ -7,6 +7,7 @@ penetration energy. It is a pure Python package on top of [Psi4](https://psicode
 
 - [Theory and definitions](theory.md)
 - [Installation and usage](usage.md)
+- [Command-line and qjob tutorial](tutorial.md)
 - [Validation](validation.md)
 - [Teaching tutorial: EDS and SAPT distance scans](https://rgora.github.io/eds-sapt_nb/)
 
