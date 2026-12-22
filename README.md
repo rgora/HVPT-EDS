@@ -1,4 +1,4 @@
-# HVPT-EDS
+# edslib
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25460059.svg)](https://doi.org/10.5281/zenodo.25460059)
 
@@ -23,12 +23,12 @@ The repository serves two separate implementations:
 and DE(EX-DEL,2) with opposite-spin, same-spin and SCS parts, for RHF and UHF references, with density
 fitting (RI), and CAMM multipole electrostatics with the penetration energy. It does not need GAMESS; its
 tests compare it with GAMESS EDS, GAMESS RI-EDS and Psi4 SAPT0. Documentation: [`edslib/README.md`](edslib/README.md),
-the pages in [`edslib/docs/`](edslib/docs/mainpage.md) and the HTML documentation at <https://rgora.github.io/HVPT-EDS/>.
+the pages in [`edslib/docs/`](edslib/docs/mainpage.md) and the HTML documentation at <https://rgora.github.io/edslib/>.
 
 ```bash
 conda create -n edslib -c conda-forge "psi4>=1.11" python=3.12
 conda activate edslib
-pip install "git+https://github.com/rgora/HVPT-EDS.git#subdirectory=edslib"
+pip install "git+https://github.com/rgora/edslib.git#subdirectory=edslib"
 edslib dimer.psi4mol --basis aug-cc-pvdz --scf-type df --camm     # Psi4 molecule block, -- between monomers
 ```
 
@@ -37,7 +37,7 @@ The whole repository, edslib and the helper scripts, is distributed under the GN
 
 ## EDS and SAPT tutorial
 
-The teaching notebook is maintained in [rgora/eds-sapt](https://github.com/rgora/eds-sapt_nb).
+The teaching notebook is maintained in [rgora/eds-sapt_nb](https://github.com/rgora/eds-sapt_nb).
 [Read the interactive tutorial](https://rgora.github.io/eds-sapt_nb/) or
 [open it in Google Colab](https://colab.research.google.com/github/rgora/eds-sapt_nb/blob/main/EDS_and_SAPT_distance_scans.ipynb).
 
@@ -51,7 +51,7 @@ The teaching notebook is maintained in [rgora/eds-sapt](https://github.com/rgora
 - [Installation and patch access](docs/Installation.md): obtain GAMESS, apply the received patch and rebuild.
 - [References](docs/References.md): method papers, software citation and selected applications.
 
-The same documentation is available in the [project wiki](https://github.com/rgora/HVPT-EDS/wiki).
+The same documentation is available in the [project wiki](https://github.com/rgora/edslib/wiki).
 
 ## EDS integration patch
 

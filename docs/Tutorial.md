@@ -11,8 +11,8 @@ Use Python 3 and NumPy. For example, create a separate environment and clone
 this public repository:
 
 ```sh
-git clone https://github.com/rgora/HVPT-EDS.git
-cd HVPT-EDS
+git clone https://github.com/rgora/edslib.git
+cd edslib
 export HVPT_EDS="$PWD"
 python3 -m venv .venv
 . .venv/bin/activate

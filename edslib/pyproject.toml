@@ -24,8 +24,8 @@ classifiers = [
 test = ["pytest"]
 
 [project.urls]
-Repository = "https://github.com/rgora/HVPT-EDS"
-Documentation = "https://github.com/rgora/HVPT-EDS/tree/main/edslib"
+Repository = "https://github.com/rgora/edslib"
+Documentation = "https://github.com/rgora/edslib/tree/main/edslib"
 
 [project.scripts]
 edslib = "edslib.cli:main"

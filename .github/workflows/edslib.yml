@@ -78,7 +78,7 @@ jobs:
         with:
           path: edslib/docs/html
 
-  # Publishes the HTML documentation at https://rgora.github.io/HVPT-EDS/ (Settings > Pages > Source: GitHub Actions).
+  # Publishes the HTML documentation at https://rgora.github.io/edslib/ (Settings > Pages > Source: GitHub Actions).
   pages:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: docs
