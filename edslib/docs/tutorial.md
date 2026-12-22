@@ -1,8 +1,8 @@
-# Tutorial: edslib from the command line and through qjob
+# Tutorial: edslib from the command line, Python and qjob
 
-Run a water dimer directly, submit a calculation to Slurm, and read the MP2 and
-SCS-MP2 interaction energies of a benzene stack. The inputs are ordinary Psi4
-molecule blocks; no Python script or Jupyter notebook is required.
+Run a water dimer with the command-line program, calculate HO₂···H₂O by importing
+edslib in a Python script, and submit a benzene-stacking calculation with qjob.
+All three examples read geometries from ordinary Psi4 molecule blocks.
 
 ## Install edslib and prepare the inputs
 
@@ -69,42 +69,7 @@ contains kcal/mol. The [usage guide](usage.md) lists the component keys and
 additional options. With the supplied geometry and edslib 1.1.0 / Psi4 1.11,
 the command gives −3.5336, −4.3639 and −3.9069 kcal/mol, respectively.
 
-## What is qjob?
-
-[qjob](https://github.com/rgora/qjob) is a collection of command-line wrappers for
-submitting computational-chemistry calculations to Slurm or running them
-locally. It prepares the job script, selects a configured program environment,
-and handles allocated resources and scratch. It does not install Psi4 or
-edslib. Its `Edslib` command (capital **E**) runs the lowercase `edslib` CLI for
-`.psi4mol` inputs; it also accepts Python and Psithon files.
-
-Download the wrappers with `git clone https://github.com/rgora/qjob.git`, then
-follow the [installation instructions](https://github.com/rgora/qjob#install)
-and [edslib adapter guide](https://github.com/rgora/qjob/blob/main/README-EDSLIB.md).
-On a managed cluster, use the installed `Edslib` command and site configuration.
-The edslib environment must be available on the compute nodes; `-v 1.1.0`
-selects its versioned installation. `--env /absolute/path/to/env.sh` can select
-another configured environment. Keep personal allocation/account settings in
-your private qjob configuration.
-
-Preview a Slurm script without submitting it:
-
-```bash
-Edslib --debug -v 1.1.0 -c 4 -m 8 -t 1 -s local:8g \
-  --args '--basis aug-cc-pvdz --level mp2 --json water.json' \
-  water.psi4mol > water-job.sh
-```
-
-`-c 4` requests four threads, `-m 8` reserves 8 GiB per node, `-t 1` is one hour,
-and `-s local:8g` selects local-disk scratch through the site profile. The adapter
-limits Psi4 to 90% of the memory reservation by default. Omit `--debug` to submit.
-On WCSS, leave the partition unspecified so Slurm selects it from the walltime.
-
-For a molecule input, qjob writes `<basename>.out`, `<basename>-<jobid>.log`
-and the JSON file requested through `--args`. Work in a separate directory for
-each concurrent calculation: the `.out` and JSON filenames are reused.
-
-## Submit the open-shell HO₂···H₂O example
+## Calculate HO₂···H₂O from a Python script
 
 [ho2_water.psi4mol](https://github.com/rgora/edslib/blob/main/edslib/examples/ho2_water.psi4mol) uses the idealised hydrogen-bond
 geometry from the distance-scan lesson, with O···O = 3.0 Å. HO₂ is a neutral doublet
@@ -130,18 +95,61 @@ no_com
 no_reorient
 ```
 
-```bash
-Edslib -v 1.1.0 -c 4 -m 8 -t 1 -s local:8g \
-  --args '--basis aug-cc-pvdz --level mp2 --json ho2_water.json' \
-  ho2_water.psi4mol
+Save the following script as `ho2_water.py` in the same directory:
+
+```python
+"""Run UHF-based EDS for HO2...H2O from a Psi4 molecule file.
+
+Run from the directory containing ho2_water.psi4mol: python ho2_water.py
+"""
+import psi4
+
+import edslib
+
+psi4.set_memory("4 GB")
+psi4.set_num_threads(2)
+psi4.core.set_output_file("ho2_water.out", False)
+psi4.set_options({"basis": "aug-cc-pvdz", "scf_type": "df", "mp2_type": "df"})
+
+molecule = edslib.read_geometry("ho2_water.psi4mol")
+result = edslib.run(molecule, level="mp2")
+print(result.table())
+result.to_json("ho2_water.json")
 ```
 
-Read `ho2_water.out`, `ho2_water-<jobid>.log` and `ho2_water.json` after completion.
-The JSON `reference` should be `uhf`. Check that the SCF converged and that
-the job completed successfully.
-Omit `--camm`: the current multipole extension is restricted to closed-shell
-fragments. For the Slurm job status, use `squeue -u "$USER"`; after it leaves the
-queue, inspect `sacct -j JOBID --format=JobID,State,ExitCode` and the calculation output.
+Run it on a workstation or inside a compute allocation:
+
+```bash
+python ho2_water.py > ho2_water.table
+```
+
+The Python script is the calculation input; `ho2_water.psi4mol` supplies the
+geometry. `edslib.read_geometry()` reads the two-fragment molecule, and
+`edslib.run()` returns an `EDSResult` with the energy components. The script
+writes the component table to `ho2_water.table`, the Psi4 log to `ho2_water.out`,
+and the results in hartree to `ho2_water.json`.
+
+The JSON `reference` should be `uhf`. Check that the SCF converged and that the
+script completed successfully. The multipole extension is restricted to
+closed-shell fragments, so this example uses the default `camm=False`.
+
+## What is qjob?
+
+[qjob](https://github.com/rgora/qjob) is a collection of command-line wrappers for
+submitting computational-chemistry calculations to Slurm or running them
+locally. It prepares the job script, selects a configured program environment,
+and handles allocated resources and scratch. It does not install Psi4 or
+edslib. Its `Edslib` command (capital **E**) runs the lowercase `edslib` CLI for
+`.psi4mol` inputs; it also accepts Python and Psithon files.
+
+Download the wrappers with `git clone https://github.com/rgora/qjob.git`, then
+follow the [installation instructions](https://github.com/rgora/qjob#install)
+and [edslib adapter guide](https://github.com/rgora/qjob/blob/main/README-EDSLIB.md).
+On a managed cluster, use the installed `Edslib` command and site configuration.
+The edslib environment must be available on the compute nodes; `-v 1.1.0`
+selects its versioned installation. `--env /absolute/path/to/env.sh` can select
+another configured environment. Keep personal allocation/account settings in
+your private qjob configuration.
 
 ## Benzene stacking: MP2 and SCS from one job
 
@@ -185,6 +193,23 @@ no_com
 no_reorient
 ```
 
+Preview a Slurm script without submitting it:
+
+```bash
+Edslib --debug -v 1.1.0 -c 4 -m 8 -t 1 -s local:8g \
+  --args '--basis aug-cc-pvdz --scf-type df --mp2-type df --level scs-mp2 --json benzene_pd.json' \
+  benzene_pd.psi4mol > benzene-job.sh
+```
+
+`-c 4` requests four threads, `-m 8` reserves 8 GiB per node, `-t 1` is one hour,
+and `-s local:8g` selects local-disk scratch through the site profile. The adapter
+limits Psi4 to 90% of the memory reservation by default. Omit `--debug` to submit.
+On WCSS, leave the partition unspecified so Slurm selects it from the walltime.
+
+For a molecule input, qjob writes `<basename>.out`, `<basename>-<jobid>.log`
+and the JSON file requested through `--args`. Work in a separate directory for
+each concurrent calculation: the `.out` and JSON filenames are reused.
+
 Submit it with the same orbital basis as the
 [distance-scan lesson](https://rgora.github.io/eds-sapt_nb/):
 
@@ -194,6 +219,9 @@ Edslib -v 1.1.0 -c 4 -m 8 -t 1 -s local:8g \
   benzene_pd.psi4mol
 squeue -u "$USER"
 ```
+
+After the job leaves the queue, check
+`sacct -j JOBID --format=JobID,State,ExitCode` and the calculation output.
 
 `--level scs-mp2` selects the SCS interaction energy while retaining both the
 unscaled and scaled components. Do not run MP2 a second time just to obtain
